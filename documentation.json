@@ -105,6 +105,11 @@
                     "icon": "video"
                   },
                   {
+                    "title": "Topaz video upscaling",
+                    "path": "llm/topaz",
+                    "icon": "video"
+                  },
+                  {
                     "title": "Long generations",
                     "path": "llm/long-generations",
                     "icon": "align-left"
