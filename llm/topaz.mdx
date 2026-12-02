@@ -64,7 +64,11 @@ Send this body to `POST /v1/llm/topaz/video/jobs` with your API key.
 For a ProRes 422 HQ HDR video, change the output to
 `{"format":"video","encoder":"ProRes","profile":"422 HQ","container":"mov"}`.
 Use `topaz-video-hdr-2-5` as the primary model for SDR → HDR without
-upscaling. Topaz's cloud Hyperion 2.5 export uses BT.2020 linear for
-half-float EXR, and BT.2020 PQ for ProRes. [Hyperion 2.5 output formats](https://developer.topazlabs.com/video-models/other-utilities/hyperion-2.5)
+upscaling. Topaz lists BT.2020 PQ for ProRes and BT.2020 linear for API EXR.
+The half-float RGB frames in our Hyperion 2.5 API verification had
+ACES AP0 chromaticities. Read the `chromaticities` metadata in the
+delivered EXR frames when selecting an input color space.
+[Topaz output formats](https://www.topazlabs.com/sdr-to-hdr) ·
+[ACES AP0 specification](https://docs.acescentral.com/encodings/aces2065-1/)
 
 For a previously submitted job, see [job retrieval](/llm/long-generations#previously-submitted-media-jobs).
