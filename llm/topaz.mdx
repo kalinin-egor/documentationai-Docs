@@ -1,6 +1,70 @@
 ---
-title: Previously submitted Topaz jobs
-description: Retrieve the result and charge for a Topaz image or video job submitted before retirement.
+title: Topaz video upscaling
+description: Restore and upscale video, interpolate frames, convert SDR to HDR, and export ProRes or image sequences through the GPUniq API.
 ---
 
-For a job you already submitted, see [previously submitted media jobs](/llm/long-generations#previously-submitted-media-jobs).
+## Submit and poll
+
+1. Read `GET /v1/llm/topaz/models` for current models, the credit price,
+   and `video_settings`. Use the latter to populate the format, encoder
+   profile, container, and model controls in your integration.
+2. Submit `POST /v1/llm/topaz/video/jobs` with a `model` slug and exactly
+   one source, a hosted HTTPS `video_url` or inline base64 `video`.
+   Include the original `source_container`, `source_width`, `source_height`,
+   `source_duration` in seconds, and `source_frame_rate`.
+3. Keep the returned `data.job_id` and poll
+   `GET /v1/llm/topaz/video/jobs/{job_id}` until `data.status` is
+   `completed` or `failed`. On completion, download `data.download.url`
+   for new exports. Video results also carry `data.video.url`.
+   A failed job carries an error message.
+
+The kickoff response includes `estimated_cost_usd`. Completion returns
+the consumed `credits` and the final `cost_usd`.
+
+## Filters and output settings
+
+Use the primary model's `params` to configure it. Add more operations in
+`additional_filters` as ordered objects with a `model` and optional
+`params`. For example, enhance the source, interpolate frames, then
+convert SDR to HDR with Hyperion as the last filter.
+
+Set `output_width` and `output_height` explicitly to choose a target
+resolution. Set `output_frame_rate` when using a frame interpolation
+model. Source and output resolution stay the same for an HDR-only
+render.
+
+| Output | Request |
+|---|---|
+| Video | `output.format: "video"` plus the selected `encoder`, `profile`, and `container`. |
+| Video quality | Set `quality` or `video_bitrate` if supported by the selected encoder. |
+| Video audio | Use `audio_transfer`, `audio_codec`, and `audio_bitrate` where applicable. |
+| Crop | Set `crop_to_fit` to crop proportionally to the target dimensions. |
+| Image sequence | Set `output.format` to one of `video_settings.image_sequence_formats`. Frame sequences have no audio. |
+
+### Example using Starlight and Hyperion
+
+Send this body to `POST /v1/llm/topaz/video/jobs` with your API key.
+
+```json
+{
+  "model": "topaz-video-starlight",
+  "video_url": "https://example.com/clip_720p.mp4",
+  "source_container": "mp4",
+  "source_width": 1280,
+  "source_height": 720,
+  "source_duration": 8,
+  "source_frame_rate": 24,
+  "output_width": 1920,
+  "output_height": 1080,
+  "additional_filters": [{"model": "topaz-video-hdr-2-5"}],
+  "output": {"format": "exr"}
+}
+```
+
+For a ProRes 422 HQ HDR video, change the output to
+`{"format":"video","encoder":"ProRes","profile":"422 HQ","container":"mov"}`.
+Use `topaz-video-hdr-2-5` as the primary model for SDR → HDR without
+upscaling. Topaz's cloud Hyperion 2.5 export uses BT.2020 linear for
+half-float EXR, and BT.2020 PQ for ProRes. [Hyperion 2.5 output formats](https://developer.topazlabs.com/video-models/other-utilities/hyperion-2.5)
+
+For a previously submitted job, see [job retrieval](/llm/long-generations#previously-submitted-media-jobs).
