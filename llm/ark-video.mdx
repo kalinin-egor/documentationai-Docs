@@ -1,0 +1,92 @@
+---
+title: Ark-compatible Seedance video
+description: Submit and poll Seedance 2.5 video jobs using GPUniq's Ark-compatible API.
+---
+
+Use the Ark-compatible endpoint for text-to-video requests from clients that
+already use the Ark task format. It also supports the media and draft
+workflows below. This is a subset of the Ark API, not a
+drop-in replacement for every Ark model or feature.
+
+## Submit a task
+
+Use a **GPUniq API key**, not an Ark API key. Replace your client's API base
+URL with `https://api.gpuniq.com/doubao/api/v3`.
+
+```bash
+curl -X POST 'https://api.gpuniq.com/doubao/api/v3/contents/generations/tasks' \
+  -H "Authorization: Bearer $GPUNIQ_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "doubao-seedance-2-5-260628",
+    "content": [{"type": "text", "text": "Sunlight moves across a quiet mountain lake."}],
+    "resolution": "720p",
+    "ratio": "16:9",
+    "duration": 5
+  }'
+```
+
+Save the GPUniq task ID returned in `id` (it starts with `vid_`).
+
+## Poll for the video
+
+```bash
+curl 'https://api.gpuniq.com/doubao/api/v3/contents/generations/tasks/YOUR_TASK_ID' \
+  -H "Authorization: Bearer $GPUNIQ_API_KEY"
+```
+
+Use a GPUniq key from the same workspace as the submission. Keep polling while `status` is `queued` or `running`. When it becomes
+`succeeded`, download the video at `content.video_url`. When it becomes
+`failed`, stop polling and read `error.code` and `error.message`. If you receive
+`SubmissionUnconfirmed`, contact support before resubmitting: the first
+submission may already have been accepted.
+
+## Request fields
+
+- `model`: `doubao-seedance-2-5-260628` or `seedance-2-5`.
+- `duration`: 4–30 whole seconds; defaults to 5.
+- `resolution`: `480p`, `720p` (default), or `1080p`.
+- `ratio`: `16:9` (default), `9:16`, `1:1`, `4:3`, `3:4`, `21:9`, or `adaptive`.
+- `generate_audio`: boolean; defaults to `true`.
+
+### Reference media and frames
+
+Include one non-empty text item (up to 20,000 characters) and add media items to the same `content` array.
+Use hosted HTTPS URLs and the explicit roles below:
+
+| Item type | Role | Example |
+| --- | --- | --- |
+| `image_url` | `reference_image` | `{"type":"image_url","role":"reference_image","image_url":{"url":"https://example.com/image.jpg"}}` |
+| `image_url` | `first_frame`, `last_frame` | `{"type":"image_url","role":"first_frame","image_url":{"url":"https://example.com/start.jpg"}}` |
+| `video_url` | `reference_video` | `{"type":"video_url","role":"reference_video","video_url":{"url":"https://example.com/motion.mp4"}}` |
+| `audio_url` | `reference_audio` | `{"type":"audio_url","role":"reference_audio","audio_url":{"url":"https://example.com/audio.mp3"}}` |
+
+A last frame requires a first frame. Do not mix first/last frames with
+reference media. The reference workflow accepts at most 30 images, 10
+videos, and 10 audio files, subject to GPUniq's [reference-media limits](/llm/video#reference-media-what-format-to-send).
+
+### Render a draft and finalize it
+
+Submit a normal generation request with `"draft": true` and
+`"resolution": "480p"`. Poll that task until it succeeds. Then submit
+a new POST using the ID of your completed draft:
+
+```json
+{
+  "model": "doubao-seedance-2-5-260628",
+  "resolution": "1080p",
+  "content": [{"type": "draft_task", "draft_task": {"id": "vid_YOUR_DRAFT_ID"}}]
+}
+```
+
+A final request cannot override the draft's settings. Poll the new task ID
+for the 1080p video. The draft and the final are billed separately.
+
+## Compatibility and billing
+
+Watermarks, callbacks, listing or canceling tasks, and token-usage reporting
+are not supported. Unsupported fields or content types are rejected. For other models and
+features, use the [GPUniq video jobs API](/llm/video).
+
+Jobs use GPUniq's normal Seedance 2.5 routing and fallback. Billing uses
+your GPUniq balance under the [same video pricing and delivery rules](/llm/video).
