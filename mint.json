@@ -79,6 +79,7 @@
         "llm/embeddings",
         "llm/images",
         "llm/video",
+        "llm/ark-video",
         "llm/topaz",
         "llm/long-generations",
         "llm/errors"

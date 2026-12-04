@@ -105,6 +105,11 @@
                     "icon": "video"
                   },
                   {
+                    "title": "Ark-compatible Seedance video",
+                    "path": "llm/ark-video",
+                    "icon": "video"
+                  },
+                  {
                     "title": "Topaz video upscaling",
                     "path": "llm/topaz",
                     "icon": "video"
