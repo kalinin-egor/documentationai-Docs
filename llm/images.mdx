@@ -8,8 +8,7 @@ description: Text-to-image and image-to-image across Nano Banana, GPT Image 2, F
 slug in the catalog works on the job API** — there is no subset to memorise and
 no model that still needs the synchronous route.
 
-Images are billed per delivered image, not per token, and only when the
-completion poll returns. A failed or timed-out job costs nothing.
+Nano Banana 3 is billed once per successful generation at the selected resolution. Other image models use the billing units in the pricing table below. A failed or timed-out job costs nothing.
 
 <Columns cols="3">
   <Card title="Parameters" href="#parameters" icon="list">
@@ -22,6 +21,21 @@ completion poll returns. A failed or timed-out job costs nothing.
     Grids, `mj_task_id`, variations — it works unlike everything else here.
   </Card>
 </Columns>
+
+## Nano Banana 3 layers
+
+Submit a job to `POST /v1/llm/images/jobs` with a prompt describing the elements to separate. For an edit, pass the source image in `input_images`.
+
+```json
+{
+  "model": "nano-banana-3",
+  "size": "1K",
+  "prompt": "Separate the foreground objects and background into individual transparent PNG layers on the same canvas.",
+  "input_images": ["https://example.com/scene.png"]
+}
+```
+
+Poll the returned job ID. A completed job exposes its first output in `image`. If the model returns multiple files, `images` lists them in provider order. For clients that handle both cases, use `result.get("images") or [result["image"]]`. Each completed Nano Banana 3 job costs one generation at its selected resolution, including when it returns several files. In a 1K test, asking for a hot-air balloon, forest and sky on separate layers returned four 876 × 1168 PNGs: one RGB image and three RGBA images with transparent pixels. The job cost $0.02688. Inspect the returned files before compositing: the first file can be a full-scene image. The model determines how many files to return.
 
 ## Quick start
 
@@ -120,6 +134,7 @@ while time.time() < deadline:
   | Model | Accepted `size` |
   | --- | --- |
   | `nano-banana` | `1:1` `2:3` `3:2` `3:4` `4:3` `4:5` `5:4` `9:16` `16:9` `21:9` |
+  | `nano-banana-3` | `1K`, `2K` (default), `4K`, `8K`; an aspect-only size uses the default resolution |
   | `nano-banana-2`, `nano-banana-pro`, `nano-banana-pro-4k` | `auto` + the ratios above |
   | `gpt-image-2` (and the `-2k` / `-4k` tiers) | `auto` + the ratios above; exact `WIDTHxHEIGHT` on the 2K/4K tiers. 4K needs a non-square shape |
   | `gpt-image-2-5-flare` / `-sunburst` (and their `-2k` / `-4k` tiers) | the ratios above plus `27:16`, `16:27`, `9:8`, `8:9` — those four on the base (1K) SKU only. 4K needs a non-square shape |
@@ -212,6 +227,7 @@ block lists the tiers (`by_size_usd`) for the sized families.
 | Model | Slug | Price / image | Notes |
 |-------|------|---------------|-------|
 | Nano Banana | `nano-banana` | $0.0312 | Fast text-to-image & image-to-image, 1K |
+| Nano Banana 3 | `nano-banana-3` | $0.02688 (1K), $0.04032 (2K), $0.09040 (4K), $0.27216 (8K) | Generation and editing. Defaults to 2K. |
 | Nano Banana 2 | `nano-banana-2` | $0.0500 | Quality-value generation, 1K–4K (set via `size`) |
 | Nano Banana Pro | `nano-banana-pro` | $0.1072 | Higher quality, 1K–2K pixel budget (set via `size`; beyond-2K asks auto-upgrade to Pro 4K) |
 | Nano Banana Pro 4K | `nano-banana-pro-4k` | $0.192 | 4K resolution — also reached by `size` beyond the 2K pixel budget (~4.2 MP or >3168px wide) |
@@ -231,6 +247,7 @@ block lists the tiers (`by_size_usd`) for the sized families.
 | FLUX.2 Flex | `flux-2-flex` | $0.180 | Premium quality 1K |
 | Flux Kontext Pro | `flux-kontext-pro` | $0.080 | Text-to-image & edit |
 | Flux Kontext Max | `flux-kontext-max` | $0.160 | Premium edit / generation |
+| Seedream 5.5 | `seedream-5-5-text-to-image`, `seedream-5-5-image-to-image`, `seedream-5-5-layer-decomposition` | $0.019 per 1K or 1.5K output; $0.03325 per 2K output | Edits and decomposition add $0.0076 per input image. Decomposition bills each output layer. |
 | Seedream 4 | `seedream-4` | $0.050 | ByteDance Seedream 4 |
 | Seedream 4.5 | `seedream-4-5` | $0.040 | ByteDance Seedream 4.5 |
 | Seedream 5.0 Lite | `seedream-5-0-lite` | $0.035 | ByteDance Seedream 5.0 Lite |
