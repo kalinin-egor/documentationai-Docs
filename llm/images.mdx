@@ -146,6 +146,8 @@ while time.time() < deadline:
   | `seedream-4-5` | the `seedream-4` ratios + `2K` / `4K` + custom `WIDTHxHEIGHT` |
   | `seedream-5-0-lite` | the `seedream-4` ratios + `2K` / `3K` + custom `WIDTHxHEIGHT` |
   | `seedream-5-pro` | the `seedream-4` ratios (renders 2K) |
+  | `seedream-5-5-text-to-image`, `seedream-5-5-image-to-image` | the `seedream-4` ratios + `1K` / `1.5K` / `2K` / `3K` (`auto` on image-to-image). `3K` (e.g. `3840x2160` at `16:9`) requires an explicit `aspect_ratio` |
+  | `seedream-5-5-layer-decomposition` | `auto` + `1K` / `1.5K` / `2K` (layer decomposition does not support `3K`) |
   | `z-image` | `1:1` `4:3` `3:4` `16:9` `9:16` |
   | `wan-2-7-image`, `wan-2-7-image-pro` | `512x512` `1024x1024` `768x1024` `1024x768` `576x1024` `1024x576` |
   | `kling-o1-image`, `kling-o3-image` | `16:9` `9:16` `1:1` `4:3` `3:4` `3:2` `2:3` `21:9` (`auto` on `kling-o1-image`) |
@@ -247,7 +249,7 @@ block lists the tiers (`by_size_usd`) for the sized families.
 | FLUX.2 Flex | `flux-2-flex` | $0.180 | Premium quality 1K |
 | Flux Kontext Pro | `flux-kontext-pro` | $0.080 | Text-to-image & edit |
 | Flux Kontext Max | `flux-kontext-max` | $0.160 | Premium edit / generation |
-| Seedream 5.5 | `seedream-5-5-text-to-image`, `seedream-5-5-image-to-image`, `seedream-5-5-layer-decomposition` | $0.019 per 1K or 1.5K output; $0.03325 per 2K output | Edits and decomposition add $0.0076 per input image. Decomposition bills each output layer. |
+| Seedream 5.5 | `seedream-5-5-text-to-image`, `seedream-5-5-image-to-image`, `seedream-5-5-layer-decomposition` | $0.019 per 1K or 1.5K output; $0.03325 per 2K output; $0.075 per 3K output (text-to-image and image-to-image only) | Edits and decomposition add $0.0076 per input image. Decomposition supports up to 2K and bills each output layer. |
 | Seedream 4 | `seedream-4` | $0.050 | ByteDance Seedream 4 |
 | Seedream 4.5 | `seedream-4-5` | $0.040 | ByteDance Seedream 4.5 |
 | Seedream 5.0 Lite | `seedream-5-0-lite` | $0.035 | ByteDance Seedream 5.0 Lite |

@@ -182,6 +182,10 @@ resp = client.responses.create(
 print(resp.output_text)
 ```
 
+Multi-turn tool round-trips are preserved when `input` includes `function_call`
+and `function_call_output` items (string, JSON object, or multimodal content
+list outputs are forwarded with their matching `call_id`).
+
 ## Anthropic Messages
 
 GPUniq exposes a **native Anthropic Messages API** at `POST /v1/messages` —
@@ -214,6 +218,24 @@ print(msg.content[0].text)
   definitions and tool results travel without a translation step in the
   middle — which is where tool round-trips are most likely to lose fidelity.
 </Callout>
+
+### Safeguards & thinking compatibility
+
+- **`safeguards` (tool-use checks):** When enabling Anthropic tool safeguards,
+  pair the header `anthropic-beta: dangerous-tool-use-2026-09-03` with a
+  non-empty `safeguards` list where each item specifies a supported `type`
+  (currently `dangerous_tool_use`). Missing either side or passing an invalid
+  schema returns HTTP `400` (`unsupported_safeguards`). Additional per-item
+  fields such as Claude Code Auto Mode's `classifier_context` are allowed and
+  forwarded verbatim.
+- **Adaptive thinking & sampling parameters:** `claude-haiku-5-5`,
+  `claude-sonnet-5`, `claude-opus-5`, and `claude-fable-5-2` require adaptive
+  thinking on native `/v1/messages`: `thinking.type: "enabled"` is normalized
+  to `"adaptive"`, and incompatible sampling parameters are omitted.
+  `claude-haiku-5` also strips unsupported sampling parameters.
+- **Flat `tool_choice`:** When bridging function tool choices, both nested
+  `{"type": "function", "function": {"name": "..."}}` and flat
+  `{"type": "function", "name": "..."}` shapes are accepted.
 
 ## Claude Code
 

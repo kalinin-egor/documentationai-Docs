@@ -7,6 +7,41 @@ description: Track the latest updates and improvements to GPUniq.
   Questions about a release? Contact [GPUniq support on Telegram](https://t.me/GPUniq_bot).
 </Callout>
 
+<Update label="2026-12-21" description="Native Anthropic Messages safeguards, Responses tool round-trips, Seedream 5.5 3K, multimodal /v1/llm" tags={["feature", "fix", "llm"]}>
+
+## OpenAI & Anthropic compatibility
+
+- **Responses API tool round-trips:** `POST /v1/responses` and
+  `POST /v1/openai/responses` now preserve `function_call` and
+  `function_call_output` items in `input` across multi-turn tool calls,
+  including string, JSON object, and multimodal content list outputs.
+- **Native Anthropic Messages & safeguards:** `POST /v1/messages` enforces
+  pairing `anthropic-beta: dangerous-tool-use-2026-09-03` with a non-empty
+  `safeguards` list carrying a supported `type` (e.g. `dangerous_tool_use`)
+  and returns HTTP `400` (`unsupported_safeguards`) on invalid payloads.
+  Additional per-item fields such as `classifier_context` are forwarded
+  verbatim. See
+  [Safeguards & thinking compatibility](/llm/openai-compat#safeguards--thinking-compatibility).
+- **Adaptive thinking & flat `tool_choice`:** Native Claude routes normalize
+  `thinking.type: "enabled"` to `"adaptive"` on `claude-haiku-5-5`,
+  `claude-sonnet-5`, `claude-opus-5`, and `claude-fable-5-2`, strip
+  unsupported sampling parameters (including on `claude-haiku-5`), and accept
+  flat `{"type": "function", "name": "..."}` tool choices.
+- **Multimodal content on `/v1/llm/chat/completions`:** Message `content` now
+  accepts either a text string or an array of multimodal content parts.
+- **Catalog cleanup & Claude plans:** Removed deprecated dead models from the
+  catalog and retired legacy Claude routing plans (any legacy `plan` field in
+  requests is soft-ignored).
+
+## Images
+
+- **Seedream 5.5 3K:** Added `3K` resolution (`$0.075` per output) for
+  `seedream-5-5-text-to-image` and `seedream-5-5-image-to-image` (requires an
+  explicit `aspect_ratio`, e.g. `3840x2160` at `16:9`). Layer decomposition
+  remains capped at `2K`. See [Models & pricing](/llm/images#models-pricing).
+
+</Update>
+
 <Update label="2026-10-26" description="Honest availability and output caps, explicit chat-job failures, TTS voices" tags={["fix", "llm"]}>
 
 ## Catalog

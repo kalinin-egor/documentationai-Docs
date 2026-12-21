@@ -186,6 +186,7 @@ The successful request that takes the last slot also reports `X-GPUniq-Inflight-
 | `invalid_messages_format` | 400 | `invalid_request_error` | A message has an unsupported role or content shape (e.g. malformed multimodal parts). |
 | `invalid_image_payload` | 400 | `invalid_request_error` | Embedded image base64 is malformed or the URL is unreachable. |
 | `invalid_request` | 400 | `invalid_request_error` | A required field is missing or violates the endpoint contract — used by image and video surfaces where the offending field is named in `error.message`. For video, common cases: i2v slug without `image_url`, motion-control slug without both `image_url` and `video_url`. |
+| `unsupported_safeguards` | 400 | `invalid_request_error` | On `POST /v1/messages`, `safeguards` and `anthropic-beta: dangerous-tool-use-2026-09-03` must be sent together with a non-empty list of objects carrying a supported `type` (e.g. `dangerous_tool_use`). Additional fields like `classifier_context` are allowed. |
 | `content_filter` | 400 | `content_filter` | The upstream blocked the content under its safety policy. |
 
 ### Streaming
