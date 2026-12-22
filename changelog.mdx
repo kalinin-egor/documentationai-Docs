@@ -7,6 +7,15 @@ description: Track the latest updates and improvements to GPUniq.
   Questions about a release? Contact [GPUniq support on Telegram](https://t.me/GPUniq_bot).
 </Callout>
 
+<Update label="2026-12-22" description="Multi-route content-moderation failover and clearer content_moderation verdicts for video and image jobs" tags={["fix", "video", "image"]}>
+
+## Video & image generation
+
+- **Multi-route content-moderation failover:** Unified video and image generation pipelines now automatically fail over across up to **three independent routes** when a single route flags a prompt, reference asset, or generated frame on content policy, stopping immediately with `error_code: "content_moderation"` and zero charge once three routes (or all available routes for the model) reject on content policy. See [Typed failure causes](/llm/errors#video-jobs-typed-failure-causes).
+- **Consistent `content_moderation` classification:** Expanded content-policy wording detection across async video and image routes so policy refusals consistently return a clear `content_moderation` error rather than a generic `provider_unavailable` failure.
+
+</Update>
+
 <Update label="2026-12-21" description="Native Anthropic Messages safeguards, Responses tool round-trips, Seedream 5.5 3K, multimodal /v1/llm" tags={["feature", "fix", "llm"]}>
 
 ## OpenAI & Anthropic compatibility

@@ -259,7 +259,7 @@ Failed **image** jobs (`GET /v1/llm/images/jobs/{job_id}`) additionally carry a 
 
 | `error_code` | Meaning | What to do |
 |---|---|---|
-| `content_moderation` | The prompt and/or reference images were rejected by the upstream content policy. This is a **verdict on the input, not an outage** — GPUniq deliberately does not re-route these to another upstream. | **Do not retry the same prompt verbatim** — it will be rejected again. Rephrase and re-kick off. In practice, video-style phrasing on *image* models triggers this most often: shot durations ("a 12-second shot"), camera-movement language ("FPV drone flythrough", "single continuous shot, no cuts"), storyboard/scene directions. Describe the still image you want instead. |
+| `content_moderation` | The prompt and/or reference images were rejected on content policy. Where alternate routes exist for the model, GPUniq automatically tries up to three independent routes before returning this terminal verdict (a verdict on the input, not an outage). | **Do not retry the same prompt verbatim** — it will be rejected again. Rephrase and re-kick off. In practice, video-style phrasing on *image* models triggers this most often: shot durations ("a 12-second shot"), camera-movement language ("FPV drone flythrough", "single continuous shot, no cuts"), storyboard/scene directions. Describe the still image you want instead. |
 | `generation_failed` | A transient upstream failure. Where an alternate route exists, GPUniq already retried the job internally on a second provider before giving up — a `failed` with this code means the retry budget is exhausted for this job. | Re-kick off the job (a fresh `job_id`); exponential backoff with a 30-second ceiling is enough. |
 
 ```jsonc
@@ -269,7 +269,7 @@ Failed **image** jobs (`GET /v1/llm/images/jobs/{job_id}`) additionally carry a 
   "data": {
     "status": "failed",
     "job_id": "img_…",
-    "error": "Image request was rejected by the upstream content moderation.",
+    "error": "Content moderation rejected this request across multiple independent routes: the prompt or the reference files were flagged by the content policy. Nothing was charged — edit the prompt or the references and try again.",
     "error_code": "content_moderation"
   },
   "message": "Статус задачи"
@@ -301,7 +301,7 @@ and the render then failed on every route. A failed job is never charged.
 | `error_code` | Meaning | What to do |
 |---|---|---|
 | `input_rejected` | A model refused the input media itself: picture size or aspect, several people in a motion-control clip, a file served with the wrong type. `error` carries the model's own reason. | Fix the input named in `error`. Retrying the same request verbatim fails again. |
-| `content_moderation` | Two independent upstreams refused the prompt and/or references on content policy. | Edit the prompt or references. |
+| `content_moderation` | Content moderation rejected the prompt, reference files, or generated frames across up to three independent routes (or every available route for the model). | Edit the prompt or references. |
 | `invalid_request` | The model classified the request differently from its fields (e.g. Seedance reading the prompt as an edit of the attached clip). `error` says which change works. | Apply the change from `error`. |
 | `generation_failed` | Every route failed for reasons unrelated to your input. | Re-kick off the job; backoff with a 30-second ceiling is enough. |
 
