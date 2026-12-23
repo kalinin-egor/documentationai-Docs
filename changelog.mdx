@@ -31,6 +31,18 @@ description: Track the latest updates and improvements to GPUniq.
   frame guidance (`720p` is not supported). Aliases: `kling-4.5-preview`,
   `kling-4-5`. See [Kling 4.5 Preview](/llm/video#kling-45-preview).
 
+## Contract & pricing polish
+
+- **Grok Imagine Image 2.0 sizing:** Clarified that `1K`/`2K` are
+  resolution tiers (with optional `output_format`: `png`, `jpeg`, `webp`)
+  and added automatic `WIDTHxHEIGHT` normalization (`≤ 1536 px` → `1K`,
+  `≤ 2560 px` → `2K`, nearest supported `aspect_ratio`; `4K` rejected on
+  both `/estimate` and submit).
+- **Accurate `/limits` and `/estimate` reporting:** Aligned capabilities,
+  per-tier image estimates (`ideogram-4-6`, `grok-imagine-image-2-0`),
+  per-second video estimates and catalog pricing (`kling-4-5-preview`),
+  and terminal `config.audio: true` for `kling-4-5-preview`.
+
 </Update>
 
 <Update label="2026-12-21" description="Native Anthropic Messages safeguards, Responses tool round-trips, Seedream 5.5 3K, multimodal /v1/llm" tags={["feature", "fix", "llm"]}>

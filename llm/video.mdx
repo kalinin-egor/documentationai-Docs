@@ -532,8 +532,11 @@ can be 4, 6 or 8 seconds (default 8) and does not change the price.
 | `480p` (default) | $0.0813 / s |
 | `1080p` | $0.3028 / s |
 
-- **Supported resolutions:** `480p` and `1080p` only. `720p` is rejected
-  before dispatch with zero charge.
+- **Supported resolutions:** `480p` and `1080p` only (`480p` is a
+  resolution tier — for example, `1:1` renders at `640×640`). `720p` is
+  rejected before dispatch with zero charge.
+- **Audio:** Native stereo audio is always enabled (`config.audio: true`
+  in completed job responses).
 - **Modes:** Text-to-video, first-frame image-to-video (`image_url`), and
   first + last frame interpolation (`image_url` + `last_frame_url`).
 - **Aspect ratios:** `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9`, or `auto`.

@@ -134,7 +134,7 @@ while time.time() < deadline:
   | Model | Accepted `size` |
   | --- | --- |
   | `ideogram-4-6` | `auto` (~2K), `1:1`, `1:1 HD`, `4:3`, `3:4`, `16:9`, `9:16`, or exact `WIDTHxHEIGHT` (256–4096 px, multiples of 32, aspect ratio 1:6–6:1; `very_low` quality up to 2K / 4,194,304 px) |
-  | `grok-imagine-image-2-0` | `1K`, `2K` (`aspect_ratio`: `1:1`, `16:9`, `9:16`, etc.; `auto` in edit mode only) |
+  | `grok-imagine-image-2-0` | `1K`, `2K` (`aspect_ratio`: `1:1`, `2:3`, `3:2`, `16:9`, `9:16`, or `auto` in edit mode only). Standard `WIDTHxHEIGHT` values (up to 2560 px on the longer edge) automatically normalize to `1K` (≤1536 px) or `2K` (≤2560 px) with the closest supported `aspect_ratio`; `4K` and sizes >2560 px are rejected |
   | `nano-banana` | `1:1` `2:3` `3:2` `3:4` `4:3` `4:5` `5:4` `9:16` `16:9` `21:9` |
   | `nano-banana-3` | `1K`, `2K` (default), `4K`, `8K`; an aspect-only size uses the default resolution |
   | `nano-banana-2`, `nano-banana-pro`, `nano-banana-pro-4k` | `auto` + the ratios above |
@@ -350,10 +350,18 @@ text-to-image and precise masked editing up to 4K.
 
 `grok-imagine-image-2-0` (alias `grok-imagine-image-2.0`) supports
 text-to-image and multi-image editing at **1K ($0.0308)** or
-**2K ($0.0924)** per output image, with `quality` (`low` or `medium`) and
-`n` (`1–4`). Pass `input_images` (up to 5 on 1K single-output edits; up to
-3 on 2K or multi-output edits) to switch into edit mode. `aspect_ratio: "auto"`
-is accepted in edit mode only.
+**2K ($0.0924)** per output image, with `quality` (`low` or `medium`),
+`n` (`1–4`), and optional `output_format` (`png`, `jpeg`, or `webp`).
+`1K` and `2K` are resolution tiers rather than fixed pixel dimensions —
+actual output pixels depend on the chosen `aspect_ratio` and prompt
+(e.g., `1024×1024` or `1408×1408`), and delivered bytes may be JPEG or
+PNG unless `output_format` is set. Standard `WIDTHxHEIGHT` hints
+automatically map to `1K` (longer edge ≤ 1536 px) or `2K` (longer edge
+≤ 2560 px) using the closest supported `aspect_ratio` (`1:1`, `2:3`,
+`3:2`, `16:9`, `9:16`); `4K` and sizes above 2560 px are rejected.
+Pass `input_images` (up to 5 on 1K single-output edits; up to 3 on 2K or
+multi-output edits) to switch into edit mode. `aspect_ratio: "auto"` is
+accepted in edit mode only.
 
 ## Midjourney
 
