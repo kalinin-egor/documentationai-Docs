@@ -121,6 +121,7 @@ not round to the nearest supported length, because silently rendering
 | `veo-3-1-fast` / `-lite` *with* `reference_image_urls` | **8 only** | 8 |
 | `kling-2-1`, `kling-2-5-turbo-pro`, `kling-2-6` | 5 or 10 | 5 |
 | `kling-3-0` | 5 or 10 (multi-shot to 15) | 5 |
+| `kling-4-5-preview` | any integer 3–30 | 5 |
 | `kling-o3-video` | any integer 3–15 | 5 |
 | `kling-2-6-motion-control`, `kling-3-0-motion-control` | 5 or 10 | 5 |
 | `kling-avatar-pro`, `kling-avatar-standard` | any integer 1–15 | 5 |
@@ -216,6 +217,7 @@ time.
 | `seedance-2-5`, `seedance-2-6` | ✅ | ✅ | ✅ ≤30 | ✅ ≤10 | ✅ ≤10 |
 | `seedance-2` | ✅ | ✅ | ✅ ≤9 | ✅ ≤3 | ✅ ≤3 |
 | `seedance-2-fast`, `seedance-2-mini` | ✅ | ✅ | ✅ ≤9 | ✅ ≤3 | ✅ ≤3 |
+| `kling-4-5-preview` | ✅ | ✅ with start frame | ✖ | ✖ | ✖ |
 | `kling-o3-video` | ✅ | ✅ | ✅ ≤4 | ✖ | ✖ |
 | `veo-3-1-fast` / `veo-3-1-lite` | ✅ | ✅ | ✅ ≤3 (8 s only) | ✖ | ✖ |
 | `veo-3-1-quality` | ✅ | ✅ | ✖ | ✖ | ✖ |
@@ -337,6 +339,7 @@ Veo rates, check `by_resolution_usd` and the defaults in `assumes`.
 | Kling 2.5 Turbo Pro | `kling-2-5-turbo-pro` | $0.315 | 5s or 10s, t2v / i2v |
 | Kling 2.6 | `kling-2-6` | $0.315 | Optional audio, 5s or 10s, t2v / i2v |
 | Kling 3.0 | `kling-3-0` | $0.504 | 720p / 1080p / 4K, audio, multi-shot to 15s |
+| [Kling 4.5 Preview](#kling-45-preview) | `kling-4-5-preview` | $0.0813–$0.3028 / s | 480p / 1080p (no 720p), 3–30s, native audio; t2v, first/last frame |
 | Kling O3 (Video) | `kling-o3-video` | from $0.076 / s | 720p / 1080p / 4K, native audio, 3–15s; t2v / i2v, first+last frame, reference images (≤4) |
 | Kling 2.6 Motion Control | `kling-2-6-motion-control` | $0.504 | 720p / 1080p video-to-video |
 | Kling 3.0 Motion Control | `kling-3-0-motion-control` | $0.756 | 720p / 1080p video-to-video |
@@ -518,6 +521,24 @@ can be 4, 6 or 8 seconds (default 8) and does not change the price.
   input image geometry).
 - On a provider fallback the charge follows the serving upstream's
   rate — the exact amount is always in the completion `cost_usd`.
+
+### Kling 4.5 Preview
+
+`kling-4-5-preview` (aliases `kling-4.5-preview`, `kling-4-5`) generates
+3–30 second MP4 videos (default 5 s) with native audio.
+
+| Resolution | USD per second |
+| --- | ---: |
+| `480p` (default) | $0.0813 / s |
+| `1080p` | $0.3028 / s |
+
+- **Supported resolutions:** `480p` and `1080p` only. `720p` is rejected
+  before dispatch with zero charge.
+- **Modes:** Text-to-video, first-frame image-to-video (`image_url`), and
+  first + last frame interpolation (`image_url` + `last_frame_url`).
+- **Aspect ratios:** `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9`, or `auto`.
+- Prompts are accepted up to 10,000 characters. Reference images, reference
+  videos, reference audio, and `seed` are not supported.
 
 ### Kling O3
 

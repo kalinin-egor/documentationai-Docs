@@ -7,6 +7,32 @@ description: Track the latest updates and improvements to GPUniq.
   Questions about a release? Contact [GPUniq support on Telegram](https://t.me/GPUniq_bot).
 </Callout>
 
+<Update label="2026-12-23" description="Ideogram 4.6, Grok Imagine Image 2.0, Kling 4.5 Preview" tags={["feature", "llm"]}>
+
+## Images
+
+- **Ideogram 4.6 (`ideogram-4-6`):** Added text-to-image and precise masked
+  editing up to 4K with quality tiers (`very_low`, `low`, `medium`, `high`),
+  optional transparency, 1–8 outputs per request, seeds, and exact
+  `WIDTHxHEIGHT` sizing. Pricing ranges from `$0.0124` (2K `very_low`) to
+  `$0.9231` (4K edit `high`). Aliases: `ideogram-v4.6`, `ideogram/v4.6`.
+  See [Ideogram 4.6](/llm/images#ideogram-46).
+- **Grok Imagine Image 2.0 (`grok-imagine-image-2-0`):** Added text-to-image
+  and multi-image editing at `1K` (`$0.0308`) and `2K` (`$0.0924`) per output,
+  with `low`/`medium` quality and 1–4 outputs per request. Alias:
+  `grok-imagine-image-2.0`. See
+  [Grok Imagine Image 2.0](/llm/images#grok-imagine-image-20).
+
+## Video
+
+- **Kling 4.5 Preview (`kling-4-5-preview`):** Added continuous 3–30 second
+  video generation with native audio at `480p` (`$0.0813/s`, default) and
+  `1080p` (`$0.3028/s`). Supports text-to-video, start-frame, and start/end
+  frame guidance (`720p` is not supported). Aliases: `kling-4.5-preview`,
+  `kling-4-5`. See [Kling 4.5 Preview](/llm/video#kling-45-preview).
+
+</Update>
+
 <Update label="2026-12-21" description="Native Anthropic Messages safeguards, Responses tool round-trips, Seedream 5.5 3K, multimodal /v1/llm" tags={["feature", "fix", "llm"]}>
 
 ## OpenAI & Anthropic compatibility
