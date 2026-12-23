@@ -170,7 +170,7 @@ while time.time() < deadline:
   - `jpeg` (alias `jpg`) — ~10× smaller payload, alpha is flattened onto white because JPEG has no transparency.
   - `webp` — ~5× smaller at comparable quality, alpha preserved.
 
-  Quality for the lossy formats is fixed at 92 — visually indistinguishable from the source PNG. Conversion failures degrade to "return source PNG unchanged" so you always get an image, never a 502 after the upstream has done the expensive work. The MIME type of the converted bytes is echoed back in `data[i].mime_type`.
+  Quality for the lossy formats is fixed at 92 — visually indistinguishable from the source PNG. Conversion applies to both synchronous generations and asynchronous `POST /v1/llm/images/jobs`, and invalid values are rejected with HTTP `400`. The MIME type of the delivered bytes is echoed back in `data[i].mime_type` (sync) or `image.mime_type` (async), with a matching URL extension (`.png`, `.jpg`, or `.webp`). Conversion failures degrade to returning the source bytes unchanged so you never get a 502 after generation completes.
 </ParamField>
 
 <ParamField body="input_images" type="string[]">
@@ -330,8 +330,12 @@ text-to-image and precise masked editing up to 4K.
 - **Size:** `auto` (~2K), presets (`1:1`, `1:1 HD`, `4:3`, `3:4`, `16:9`,
   `9:16`), or exact `WIDTHxHEIGHT` from 256 to 4096 px (multiples of 32,
   aspect ratios from 1:6 to 6:1). The 2K/4K billing boundary is 4,194,304 px.
-- **Options:** `background` (`transparent` or `opaque`), `n` (`1–8`),
-  `seed` (`0–2147483647`).
+- **Options:** `background` (`transparent` or `opaque`), `output_format`
+  (`png`, `jpeg`, or `webp` — enforced on both sync and async jobs with
+  matching `image.mime_type`), `n` (`1–8`), `seed` (`0–2147483647`).
+- **Catalog pricing:** `/v1/llm/models/catalog` exposes all 14 tiers in
+  `pricing.by_tier_usd` alongside `pricing.per_unit_usd: 0.0924` (the
+  default `2k:medium` rate).
 - **Editing:** Pass the source image in `image` or `input_images`.
   Optional `mask` (black repaints, white preserves), up to 4 reference
   images (up to 3 with a mask), `edit_precision` (`regular` or `high`),
@@ -351,7 +355,11 @@ text-to-image and precise masked editing up to 4K.
 `grok-imagine-image-2-0` (alias `grok-imagine-image-2.0`) supports
 text-to-image and multi-image editing at **1K ($0.0308)** or
 **2K ($0.0924)** per output image, with `quality` (`low` or `medium`),
-`n` (`1–4`), and optional `output_format` (`png`, `jpeg`, or `webp`).
+`n` (`1–4`), and optional `output_format` (`png`, `jpeg`, or `webp` —
+enforced on both sync and async jobs with matching `image.mime_type` and
+file extension).
+`/v1/llm/models/catalog` exposes `pricing.by_size_usd` (`1k: 0.0308`,
+`2k: 0.0924`).
 `1K` and `2K` are resolution tiers rather than fixed pixel dimensions —
 actual output pixels depend on the chosen `aspect_ratio` and prompt
 (e.g., `1024×1024` or `1408×1408`), and delivered bytes may be JPEG or

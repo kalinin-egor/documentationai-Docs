@@ -535,11 +535,16 @@ can be 4, 6 or 8 seconds (default 8) and does not change the price.
 - **Supported resolutions:** `480p` and `1080p` only (`480p` is a
   resolution tier — for example, `1:1` renders at `640×640`). `720p` is
   rejected before dispatch with zero charge.
-- **Audio:** Native stereo audio is always enabled (`config.audio: true`
-  in completed job responses).
+- **Audio:** Native stereo audio is always enabled (`audio_required: true`
+  in `/limits`). Passing `audio: false` is rejected with HTTP `400` on both
+  `/estimate` and `/jobs` — omit `audio` or pass `audio: true`. Completed
+  job responses return `config.audio: true` and `config.aspect_ratio`.
 - **Modes:** Text-to-video, first-frame image-to-video (`image_url`), and
-  first + last frame interpolation (`image_url` + `last_frame_url`).
+  first + last frame interpolation (`image_url` + `last_frame_url`). Both
+  public `https://` URLs and `data:` URIs are accepted for frame inputs.
 - **Aspect ratios:** `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9`, or `auto`.
+  In text-to-video mode the selected ratio is honored (for example, `9:16`
+  at `480p` renders portrait `480×848`).
 - Prompts are accepted up to 10,000 characters. Reference images, reference
   videos, reference audio, and `seed` are not supported.
 

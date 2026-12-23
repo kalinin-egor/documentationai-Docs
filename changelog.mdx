@@ -7,6 +7,36 @@ description: Track the latest updates and improvements to GPUniq.
   Questions about a release? Contact [GPUniq support on Telegram](https://t.me/GPUniq_bot).
 </Callout>
 
+<Update label="2026-12-24" description="Kling 4.5 Preview, Ideogram 4.6, and Grok Imagine Image 2.0 fixes" tags={["fix", "llm"]}>
+
+## Video
+
+- **Kling 4.5 Preview (`kling-4-5-preview`) `aspect_ratio`:** Text-to-video
+  requests now honor the requested `aspect_ratio` (for example, `9:16` at
+  `480p` renders portrait `480×848`) and return `config.aspect_ratio` in
+  completed job responses.
+- **Kling 4.5 Preview mandatory audio:** Native stereo audio is always
+  enabled (`audio_required: true` in `/limits`). Passing `audio: false` is
+  now rejected with HTTP `400` on both `/estimate` and `/jobs` with zero
+  charge.
+- **Data URI frame inputs:** `image_url` and `last_frame_url` now work
+  reliably with `data:` URIs as well as public `https://` URLs (hosted
+  temporary reference URLs now include file extensions and HTTP `Range`
+  support).
+
+## Images & Catalog
+
+- **Async `output_format` enforcement:** `POST /v1/llm/images/jobs` now
+  validates and enforces `output_format` (`png`, `jpeg`, `webp`) across
+  job completion and failover, including matching `image.mime_type` and
+  stored URL extensions (`.png`, `.jpg`, `.webp`).
+- **Tiered catalog pricing:** `/v1/llm/models/catalog` now exposes
+  `pricing.by_size_usd` (`1k`, `2k`) for `grok-imagine-image-2-0` and all
+  14 tiers in `pricing.by_tier_usd` (with `per_unit_usd: 0.0924`) for
+  `ideogram-4-6`.
+
+</Update>
+
 <Update label="2026-12-23" description="Ideogram 4.6, Grok Imagine Image 2.0, Kling 4.5 Preview" tags={["feature", "llm"]}>
 
 ## Images
