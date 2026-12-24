@@ -254,13 +254,15 @@ A `data.status: "failed"` payload is **not** an HTTP error — the request itsel
 
 ### Image jobs: typed failure causes
 
-Failed **image** jobs (`GET /v1/llm/images/jobs/{job_id}`) additionally carry a machine-readable
-`error_code` inside the failed payload, so you can branch without parsing the message. Two values:
+Failed **image** jobs (`GET /v1/llm/images/jobs/{job_id}`) additionally carry a canonical,
+machine-readable `error_code` inside the failed payload, so you can branch without parsing the message:
 
 | `error_code` | Meaning | What to do |
 |---|---|---|
-| `content_moderation` | The prompt and/or reference images were rejected by the upstream content policy. This is a **verdict on the input, not an outage** — GPUniq deliberately does not re-route these to another upstream. | **Do not retry the same prompt verbatim** — it will be rejected again. Rephrase and re-kick off. In practice, video-style phrasing on *image* models triggers this most often: shot durations ("a 12-second shot"), camera-movement language ("FPV drone flythrough", "single continuous shot, no cuts"), storyboard/scene directions. Describe the still image you want instead. |
-| `generation_failed` | A transient upstream failure. Where an alternate route exists, GPUniq already retried the job internally on a second provider before giving up — a `failed` with this code means the retry budget is exhausted for this job. | Re-kick off the job (a fresh `job_id`); exponential backoff with a 30-second ceiling is enough. |
+| `content_moderation` | The prompt and/or reference images were rejected by content moderation after exhausting eligible retries. | **Do not retry the same prompt verbatim** — it will be rejected again. Rephrase and re-kick off. In practice, video-style phrasing on *image* models triggers this most often: shot durations ("a 12-second shot"), camera-movement language ("FPV drone flythrough", "single continuous shot, no cuts"), storyboard/scene directions. Describe the still image you want instead. |
+| `invalid_request` / `input_rejected` | The request fields or reference media itself was rejected as invalid. | Fix the field or reference asset named in `error` before retrying. |
+| `upstream_bad_response` | An upstream returned an unexpected or malformed response. | Retry with backoff; include `request_id` if persistent. |
+| `generation_failed` | A transient upstream failure or timeout. Where an alternate route exists, GPUniq already retried the job internally before giving up — a `failed` with this code means the retry budget is exhausted for this job. | Re-kick off the job (a fresh `job_id`); exponential backoff with a 30-second ceiling is enough. |
 
 ```jsonc
 // GET /v1/llm/images/jobs/{job_id} — moderation rejection (HTTP 200)
@@ -301,8 +303,9 @@ and the render then failed on every route. A failed job is never charged.
 | `error_code` | Meaning | What to do |
 |---|---|---|
 | `input_rejected` | A model refused the input media itself: picture size or aspect, several people in a motion-control clip, a file served with the wrong type. `error` carries the model's own reason. | Fix the input named in `error`. Retrying the same request verbatim fails again. |
-| `content_moderation` | Two independent upstreams refused the prompt and/or references on content policy. | Edit the prompt or references. |
+| `content_moderation` | Independent upstreams refused the prompt and/or references on content policy. | Edit the prompt or references. |
 | `invalid_request` | The model classified the request differently from its fields (e.g. Seedance reading the prompt as an edit of the attached clip). `error` says which change works. | Apply the change from `error`. |
+| `upstream_bad_response` | An upstream returned an unexpected or malformed response. | Retry with backoff; include `request_id` if persistent. |
 | `generation_failed` | Every route failed for reasons unrelated to your input. | Re-kick off the job; backoff with a 30-second ceiling is enough. |
 
 ```jsonc

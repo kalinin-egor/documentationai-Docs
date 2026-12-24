@@ -115,8 +115,11 @@ while time.time() < deadline:
 
 <ParamField body="n" type="integer" default="1">
   **Must be `1` on the job API** and on chat image turns — issue separate
-  jobs in parallel for a batch. Only the [legacy synchronous
-  endpoint](#the-legacy-synchronous-endpoint) accepts 2–4.
+  jobs in parallel for a batch. On the [legacy synchronous
+  endpoint](#the-legacy-synchronous-endpoint) (`POST /v1/llm/images/generations`
+  and `POST /v1/openai/images/generations`), the maximum depends on the model
+  (up to `4` by default, up to `8` on `ideogram-4-6`). Passing `n` outside
+  the model's allowed range returns HTTP `400` with `error_code: "invalid_request"`.
 </ParamField>
 
 <ParamField body="size" type="string">
@@ -628,7 +631,12 @@ tried within the same HTTP request — you still see one synchronous
 
 Heavy generations (Pro / 4K, multi-image batches, high-quality preset)
 can run up to **5 minutes** end-to-end; the connection is held open for
-that whole budget so SDKs never need to re-poll.
+that whole budget so SDKs never need to re-poll. Both synchronous
+endpoints enforce the per-model `n` ceiling (`1–4` by default, `1–8` on
+`ideogram-4-6`) and return HTTP `400` (`invalid_request`) for invalid
+parameters or out-of-range `n`, `429` (`rate_limit_exceeded`) on rate
+limits, and `504` (`render_timeout`) if the 300-second cascade budget is
+exhausted (nothing is charged).
 
 <Callout kind="warning">
   **This synchronous surface is legacy.** It exists so OpenAI-SDK code

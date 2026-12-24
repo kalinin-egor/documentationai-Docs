@@ -158,6 +158,13 @@ surface** kept so OpenAI-SDK code runs unmodified: it holds the connection
 open for the whole render and a client that disconnects mid-render is still
 charged for an image it never receives.
 
+The `n` parameter respects each model's output limit (`1–4` by default,
+`1–8` on `ideogram-4-6`). Invalid parameters, non-image models, or `n`
+outside the model's supported range return HTTP `400` (`invalid_request` /
+`model_not_image`), rate-limit rejections return HTTP `429`
+(`rate_limit_exceeded`), and exceeding the 300-second cascade budget returns
+HTTP `504` (`render_timeout`, nothing charged).
+
 For anything new use the job API. Full parameter reference, per-model shape
 tables and the migration recipe: [Image generation](/llm/images).
 
