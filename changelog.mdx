@@ -19,6 +19,10 @@ description: Track the latest updates and improvements to GPUniq.
   enabled (`audio_required: true` in `/limits`). Passing `audio: false` is
   now rejected with HTTP `400` on both `/estimate` and `/jobs` with zero
   charge.
+- **Kling 4.5 Preview `480p` output dimensions:** Clarified in
+  [Kling 4.5 Preview](/llm/video#kling-45-preview) that `480p` is a generation
+  tier and actual pixel dimensions in frame-conditioned modes vary based on
+  the first input frame (videos are delivered without resizing).
 - **Data URI frame inputs:** `image_url` and `last_frame_url` now work
   reliably with `data:` URIs as well as public `https://` URLs (hosted
   temporary reference URLs now include file extensions and HTTP `Range`

@@ -532,9 +532,13 @@ can be 4, 6 or 8 seconds (default 8) and does not change the price.
 | `480p` (default) | $0.0813 / s |
 | `1080p` | $0.3028 / s |
 
-- **Supported resolutions:** `480p` and `1080p` only (`480p` is a
-  resolution tier — for example, `1:1` renders at `640×640`). `720p` is
-  rejected before dispatch with zero charge.
+- **Supported resolutions:** `480p` and `1080p` only. `720p` is rejected
+  before dispatch with zero charge. On `480p`, the setting represents a
+  generation tier rather than a guaranteed fixed pixel size — in image-to-video
+  and first + last frame modes, actual output dimensions depend on the first
+  input frame (for example, `624×352` for `16:9` or `512×512`–`640×640` for
+  `1:1`). Videos are delivered as generated without resizing or re-compression;
+  if you need exact dimensions (such as `854×480`), resize after generation.
 - **Audio:** Native stereo audio is always enabled (`audio_required: true`
   in `/limits`). Passing `audio: false` is rejected with HTTP `400` on both
   `/estimate` and `/jobs` — omit `audio` or pass `audio: true`. Completed
