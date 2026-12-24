@@ -7,6 +7,32 @@ description: Track the latest updates and improvements to GPUniq.
   Questions about a release? Contact [GPUniq support on Telegram](https://t.me/GPUniq_bot).
 </Callout>
 
+<Update label="2026-12-24" description="DeepSeek V4.1 Flash Abliterated chat model" tags={["feature", "llm"]}>
+
+## Chat
+
+- **DeepSeek V4.1 Flash Abliterated (`deepseek-v4.1-flash-abliterated`):**
+  Added the reasoning chat model (`provider: "deepseek"`, `category: "reasoning"`)
+  on `POST /v1/openai/chat/completions` (non-streaming and SSE streaming),
+  `POST /v1/llm/chat/completions`, and `GET /v1/openai/models`.
+  - **Pricing:** `$0.30 / 1M` input tokens, `$1.20 / 1M` output tokens. Cached
+    prompt tokens are billed at the full input rate (no cache discount).
+  - **Reasoning output:** Reasoning tokens are returned in `reasoning_content`
+    (and mirrored in `reasoning`) alongside the main `content` in both
+    non-streaming and streaming responses, and are billed as output tokens.
+    Pass `reasoning: { "exclude": true }` to hide reasoning text without
+    changing token accounting.
+  - **Context & default output limit:** `1,048,576`-token context window
+    (`vision_input: false`, `web_search: false`). When `max_tokens` and
+    `max_completion_tokens` are omitted, the model defaults to `16,384` output
+    tokens so reasoning does not exhaust a small budget before the final answer;
+    explicit `max_tokens` values are honored.
+  - **Alias handling:** Case-insensitive resolution accepts
+    `DeepSeek-V4.1-Flash-Abliterated` and echoes
+    `deepseek-v4.1-flash-abliterated`.
+
+</Update>
+
 <Update label="2026-12-24" description="Improved media failover reliability, canonical error codes, and per-model image n limits" tags={["improvement", "fix", "llm"]}>
 
 ## Images & Video Reliability
