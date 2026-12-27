@@ -7,6 +7,47 @@ description: Track the latest updates and improvements to GPUniq.
   Questions about a release? Contact [GPUniq support on Telegram](https://t.me/GPUniq_bot).
 </Callout>
 
+<Update label="2026-12-27" description="Consistent UTF-8 prompt limits, reliable multi-image batches, OpenAI-compat image parameter forwarding, and video validation parity" tags={["improvement", "fix", "llm"]}>
+
+## Images
+
+- **Uniform UTF-8 byte prompt validation:** Per-model UTF-8 byte limits —
+  including `4,000` bytes on `grok-4-image` (~2,000 Cyrillic or ~4,000 Latin
+  characters) and `1,024` bytes on `gpt-image-2.6-flare` /
+  `gpt-image-2.6-sunburst` — are now enforced uniformly with HTTP `400`
+  (`invalid_request`) across `POST /v1/llm/images/jobs`,
+  `POST /v1/llm/images/jobs/estimate`, `POST /v1/llm/images/generations`,
+  and `POST /v1/openai/images/generations` before a render starts.
+- **Reliable `n > 1` batch generation:** Multi-image requests now deliver the
+  exact requested count `n` consistently across all multi-output image models
+  on both the native and OpenAI-compatible image surfaces, while
+  `seedream-5-5-layer-decomposition` enforces `n=1` (returning multiple layers
+  per single request via `max_images`).
+- **OpenAI-compatible image parameter forwarding:**
+  `POST /v1/openai/images/generations` and `POST /v1/openai/images/edits` now
+  forward model-specific optional fields (`aspect_ratio`, `background`,
+  `seed`, `edit_precision`, `context_window`, `context_window_box`, and
+  Seedream 5.5's `max_images` / `text_recognition`) to supporting models.
+- **Crash-safe async image job recovery & billing integrity:** Async image
+  jobs automatically recover after service restarts, store completed outputs
+  before finalizing charges so clients are never billed without a deliverable
+  result, and map content-policy rejections uniformly to `content_moderation`.
+
+## Video
+
+- **Grok Imagine Video 1.5 (`grok-imagine-video-1-5-preview`):** Updated
+  capabilities and pricing reference — `480p` (`$0.1765/s`, default), `720p`
+  (`$0.3088/s`), and `1080p` (`$0.5515/s`), durations `1–15s` (default `8s`),
+  aspect ratios `16:9`, `1:1`, `2:3`, `3:2`, `9:16`, `auto`, and up to `7`
+  input images (`1` at `1080p`).
+- **Consistent pre-flight validation & estimates:** Video job submission and
+  `POST /v1/llm/videos/jobs/estimate` now consistently enforce `veo-3-1-quality`
+  no-reference rules, `kling-o3-video`'s `2,500`-character prompt ceiling, and
+  `flux-3-video`'s rejection of unsupported fields such as
+  `character_orientation` with HTTP `400` before starting a render.
+
+</Update>
+
 <Update label="2026-12-24" description="DeepSeek V4.1 Flash Abliterated chat model" tags={["feature", "llm"]}>
 
 ## Chat

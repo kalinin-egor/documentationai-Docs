@@ -88,7 +88,7 @@ while time.time() < deadline:
 | `hdr` | bool | no | Set `true` only for [HappyWan Prime](#happywan-prime) with `resolution` set to `4k`. Omit for SDR. |
 | `audio` | bool | no | Set `true` to generate sound on Seedance 2 (included) or Kling 2.6 / 3.0 (double price). Omit this field on both HappyWan models, which include native audio. On Wan 3.0 Unmoderated, `false` conflicts with audio references. |
 | `mode` | string | no | `standard` / `pro` (default) / `master` for Kling 2.1; `turbo` for 2.5 Turbo Pro. |
-| `character_orientation` | string | no | Kling 2.6 / 3.0 **Motion Control** only. `video` (default) — the output follows the reference clip's framing, clip up to 30s; `image` — the output follows the character image, clip up to 10s. Other models ignore it. |
+| `character_orientation` | string | no | Kling 2.6 / 3.0 **Motion Control** only. `video` (default) — the output follows the reference clip's framing, clip up to 30s; `image` — the output follows the character image, clip up to 10s. Models that explicitly forbid it (such as `flux-3-video`) return HTTP `400`; other non-motion-control models ignore it. |
 | `seed` | int | no | Use `0` to `4294967295` on Seedance 2 or `0` to `2147483647` on Wan 3.0 Unmoderated and Pro. Omit for a random seed. Both HappyWan models reject this field. |
 | `output_format` | string | no | Container of the delivered file: `mp4` (default, H.264), `mov` or `webm`. Not every route encodes every container — `mov` and `webm` are served on `seedance-2-5`, `seedance-2` / `-fast` / `-mini`, `kling-3-0`, `kling-o3-video`, `kling-2-6` and `kling-2-5-turbo-pro`; `seedance-2-5` additionally serves `mov` on its second route. Every other model is MP4-only. A container the model's routes cannot encode is a **400 before the job starts** — the field is never dropped silently, because a clip in the wrong container is a clip you would pay for twice. The kickoff receipt echoes it in `inputs.output_format`. |
 | `output_quality` | int | no | Omit this field. HappyWan and Wan 3.0 Unmoderated reject it. To request more detail, choose a higher supported `resolution`. |
@@ -128,6 +128,7 @@ not round to the nearest supported length, because silently rendering
 | `seedance-2`, `seedance-2-fast`, `seedance-2-mini` | any integer 4–15 | 5 |
 | `seedance-2-5`, `seedance-2-6` | any integer **4–30** | 5 |
 | `seedance-1-0-pro`, `seedance-1-5-pro` | 5 | 5 |
+| `grok-imagine-video-1-5-preview` | any integer 1–15 | 8 |
 
 <Callout kind="warning">
   **Veo does not take `duration: 5`.** It is the single most common 400 on
@@ -223,6 +224,7 @@ time.
 | `veo-3-1-quality` | ✅ | ✅ | ✖ | ✖ | ✖ |
 | `kling-2-6-motion-control` / `kling-3-0-motion-control` | ✅ **required** | ✖ | ✖ | ✅ **required** | ✖ |
 | `kling-2-1`, `kling-2-5-turbo-pro`, `kling-2-6`, `kling-3-0` | ✅ | ✅ (2.1/2.6/3.0) | ✖ | ✖ | ✖ |
+| `grok-imagine-video-1-5-preview` | ✅ | ✖ | ✅ ≤7 (1 at 1080p) | ✖ | ✖ |
 | `seedance-1-0-pro`, `seedance-1-5-pro` | ✅ | ✖ | ✖ | ✖ | ✖ |
 
 Use `image_url` to define the first frame and `reference_image_urls` to
@@ -340,7 +342,7 @@ Veo rates, check `by_resolution_usd` and the defaults in `assumes`.
 | Kling 2.6 | `kling-2-6` | $0.315 | Optional audio, 5s or 10s, t2v / i2v |
 | Kling 3.0 | `kling-3-0` | $0.504 | 720p / 1080p / 4K, audio, multi-shot to 15s |
 | [Kling 4.5 Preview](#kling-45-preview) | `kling-4-5-preview` | $0.0813–$0.3028 / s | 480p / 1080p (no 720p), 3–30s, native audio; t2v, first/last frame |
-| Kling O3 (Video) | `kling-o3-video` | from $0.076 / s | 720p / 1080p / 4K, native audio, 3–15s; t2v / i2v, first+last frame, reference images (≤4) |
+| Kling O3 (Video) | `kling-o3-video` | from $0.076 / s | 720p / 1080p / 4K, native audio, 3–15s, prompt ≤2,500 chars; t2v / i2v, first+last frame, reference images (≤4) |
 | Kling 2.6 Motion Control | `kling-2-6-motion-control` | $0.504 | 720p / 1080p video-to-video |
 | Kling 3.0 Motion Control | `kling-3-0-motion-control` | $0.756 | 720p / 1080p video-to-video |
 | Kling AI Avatar Pro | `kling-avatar-pro` | $1.035 | 1080p lip-sync, up to 15s |
@@ -363,7 +365,7 @@ Veo rates, check `by_resolution_usd` and the defaults in `assumes`.
 | Wan Animate | `wan-animate` | $0.150 | 720p animation |
 | Happy Horse | `happy-horse` | $0.160 | 720p |
 | Grok Imagine Video | `grok-imagine-video` | $0.300 | xAI video, 6s |
-| Grok Imagine Video 1.5 | `grok-imagine-video-1-5-preview` | from $0.08 / s | xAI, **billed per second**, rate by resolution |
+| Grok Imagine Video 1.5 | `grok-imagine-video-1-5-preview` | $0.1765–$0.5515 / s | xAI, **billed per second** by resolution: 480p ($0.1765/s, default), 720p ($0.3088/s), 1080p ($0.5515/s); 1–15s; ratios `16:9`, `1:1`, `2:3`, `3:2`, `9:16`, `auto`; up to 7 input images (1 at 1080p) |
 | Runway Gen-4.5 | `runway-gen-4-5` | $0.750 | Runway flagship 5s |
 
 <Callout kind="info">

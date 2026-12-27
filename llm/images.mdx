@@ -108,18 +108,29 @@ while time.time() < deadline:
   per-model ceiling is lower on several models — 1 000 on `gpt-4o-image`,
   `gpt-image-1-5` and `z-image`, 2 000 on the FLUX Kontext and Kling
   image models, 3 000 on `seedream-4-5` / `seedream-5-0-lite`, 5 000 on
-  `nano-banana`, `seedream-4`, `flux-2-*` and `wan-2-7-*`. Over the limit
-  you get an `UPSTREAM_VALIDATION_ERROR` naming the ceiling rather than a
-  truncated render.
+  `nano-banana`, `seedream-4`, `flux-2-*` and `wan-2-7-*`. Some models
+  enforce a **UTF-8 byte** cap rather than a character count: `grok-4-image`
+  accepts up to **4 000 UTF-8 bytes** (~4 000 Latin or ~2 000 Cyrillic
+  characters), and `gpt-image-2.6-flare` / `gpt-image-2.6-sunburst` accept
+  up to **1 024 UTF-8 bytes**. Over-limit prompts return HTTP `400`
+  (`invalid_request`) consistently across `/v1/llm/images/jobs`,
+  `/v1/llm/images/jobs/estimate`, `/v1/llm/images/generations`, and
+  `/v1/openai/images/generations` before a render starts.
 </ParamField>
 
 <ParamField body="n" type="integer" default="1">
-  **Must be `1` on the job API** and on chat image turns — issue separate
-  jobs in parallel for a batch. On the [legacy synchronous
+  **Must be `1` on the job API for most models** and on chat image turns —
+  issue separate jobs in parallel for a batch. Models with native multi-output
+  job support accept higher values on both the job API and synchronous
+  endpoints (`1–8` on `ideogram-4-6`, `1–4` on `grok-imagine-image-2-0`).
+  `seedream-5-5-layer-decomposition` always requires `n=1` (a single request
+  returns the base image plus decomposed layers controlled by `max_images`,
+  default `30`, max `100`). On the [legacy synchronous
   endpoint](#the-legacy-synchronous-endpoint) (`POST /v1/llm/images/generations`
   and `POST /v1/openai/images/generations`), the maximum depends on the model
-  (up to `4` by default, up to `8` on `ideogram-4-6`). Passing `n` outside
-  the model's allowed range returns HTTP `400` with `error_code: "invalid_request"`.
+  (up to `4` by default, up to `8` on `ideogram-4-6`) and every eligible
+  route returns the requested batch count. Passing `n` outside the model's
+  allowed range returns HTTP `400` with `error_code: "invalid_request"`.
 </ParamField>
 
 <ParamField body="size" type="string">
