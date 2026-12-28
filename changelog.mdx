@@ -7,6 +7,23 @@ description: Track the latest updates and improvements to GPUniq.
   Questions about a release? Contact [GPUniq support on Telegram](https://t.me/GPUniq_bot).
 </Callout>
 
+<Update label="2026-12-28" description="Gemini Helium added and Gemini chat pricing updated to −10% off official rates" tags={["feature", "pricing", "llm"]}>
+
+## Chat
+
+- **Gemini Helium (`gemini-helium`):** Added to `GET /v1/llm/models/catalog`, `GET /v1/openai/models`, and all chat surfaces (`POST /v1/openai/chat/completions` sync & SSE stream, `POST /v1/openai/responses`, `POST /v1/messages`, `POST /v1/llm/chat/completions`, and `POST /v1/llm/chat/jobs`).
+  - **Pricing:** `$1.35 / 1M` input tokens, `$6.75 / 1M` output tokens (`discount_percent_label: 10.0`, 10% below vendor list pricing).
+  - **Capabilities:** `1,048,576`-token context window, up to `65,536` output tokens, vision input, reasoning output, function calling (`tools` / `tool_choice`), and structured output (`json_object` / `json_schema`).
+- **Canonical Gemini slugs:** All Gemini chat models remain under canonical non-preview slugs (`gemini-3.1-pro`, `gemini-3-flash`, etc.). Requests passing `-preview` aliases (such as `gemini-3.1-pro-preview` or `gemini-3-flash-preview`) resolve transparently to their canonical slug.
+
+## Pricing
+
+- **Gemini chat retail discount (−10%):** All 15 active Gemini text models (`gemini-4-hydrogen`, `gemini-4-neon`, `gemini-4-carbon`, `gemini-4-argon`, `gemini-helium`, `gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-pro`, `gemini-3.1-flash-lite`, `gemini-3-pro`, `gemini-3-flash`, `gemini-2.5-flash-lite`) are now billed at **10% below official vendor list prices** (`discount_percent_label: 10.0`, previously `20.0`).
+- **Gemini 4 Carbon & Argon list-price alignment:** `gemini-4-carbon` and `gemini-4-argon` now reflect current official rates (`$3.60 / 1M` input, `$18.00 / 1M` output, `$0.18 / 1M` cached input on eligible automatic routes).
+- **Unchanged:** Non-Gemini chat models, Gemini embeddings (`gemini-embedding-001`), and Gemini media models (`nano-banana*`, `gemini-omni-1.2-flash`) keep their existing pricing. Check live rates anytime via `GET /v1/llm/models/catalog`.
+
+</Update>
+
 <Update label="2026-12-28" description="Catalog cleanup: 36 retired and low-reliability models removed" tags={["breaking", "llm"]}>
 
 ## Catalog
