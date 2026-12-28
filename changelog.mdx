@@ -7,6 +7,22 @@ description: Track the latest updates and improvements to GPUniq.
   Questions about a release? Contact [GPUniq support on Telegram](https://t.me/GPUniq_bot).
 </Callout>
 
+<Update label="2026-12-28" description="Seedance 2.5 Flash and Seedance 2.6 Flash video models" tags={["feature", "llm"]}>
+
+## Video Generation
+
+Added two fast, lower-cost ByteDance Seedance tiers to `POST /v1/llm/videos/jobs`, `POST /v1/llm/videos/jobs/estimate`, `GET /v1/llm/models/catalog`, and `GET /v1/llm/models/{slug}/limits`:
+
+- **Seedance 2.5 Flash (`seedance-2-5-flash`, alias `seedance-2.5-flash`):**
+  - **Resolutions & pricing:** `480p` (`$0.0544/s` plain, `$0.0334/s` with reference video) and `720p` default (`$0.1210/s` plain, `$0.0743/s` with reference video), 4–30 s MP4.
+  - **Capabilities:** text-to-video, image-to-video, first + last frame interpolation, up to 50 combined multimodal references (≤30 images, ≤10 videos, ≤10 audios), optional native audio (`audio: true` / `false`), seed, prompts up to 30,000 characters.
+- **Seedance 2.6 Flash (`seedance-2-6-flash`, alias `seedance-2.6-flash`):**
+  - **Resolutions & pricing:** `480p` (`$0.0404/s` plain, `$0.0241/s` with reference video), `720p` default (`$0.0812/s` plain, `$0.0484/s` with reference video), and `1080p` (`$0.1633/s` plain, `$0.0972/s` with reference video), 4–30 s MP4.
+  - **Capabilities:** text-to-video, image-to-video, first + last frame interpolation, up to 20 combined multimodal references (≤10 images, ≤5 videos, ≤5 audios), video `edit` and `extend` (`video_task`), native stereo audio always enabled (`audio_required: true`; `audio: false` rejected with HTTP `400`), seed, prompts up to 15,000 characters.
+- Both Flash models use fixed aspect ratios (`16:9`, `9:16`, `4:3`, `3:4`, `1:1`, `21:9`) and floor reference-video billing at the plain-output price. See [Video generation — Seedance 2.5 Flash & 2.6 Flash](/llm/video#seedance-25-flash-26-flash).
+
+</Update>
+
 <Update label="2026-12-28" description="Catalog cleanup: 36 retired and low-reliability models removed" tags={["breaking", "llm"]}>
 
 ## Catalog

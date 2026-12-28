@@ -73,7 +73,7 @@ while time.time() < deadline:
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
 | `model` | string | yes | Slug from the [catalog](#models-pricing). |
-| `prompt` | string | yes | Up to 10,000 characters for most models, 20,000 for `seedance-2` and `seedance-2-6`, and 30,000 for `seedance-2-5`. Keep edit and extend prompts within 10,000 characters. |
+| `prompt` | string | yes | Up to 10,000 characters for most models, 15,000 for `seedance-2-6-flash`, 20,000 for `seedance-2` and `seedance-2-6`, and 30,000 for `seedance-2-5` and `seedance-2-5-flash`. Keep edit and extend prompts within 10,000 characters on `seedance-2-5`. |
 | `duration` | int | no | Seconds. **Every model has its own legal set — see the [duration matrix](#duration-by-model) below.** An out-of-range value is a 400, not a silent clamp. |
 | `aspect_ratio` | string | no | Use `16:9`, `9:16` or `1:1` where supported. Seedance 2, HappyWan and the two Wan 3.0 Unmoderated models also accept `auto`, `4:3` and `3:4`. Seedance 2 and HappyWan support `21:9`. |
 | `image_url` | string | no | Start frame for image-to-video. Supply an HTTPS URL or data URI. |
@@ -85,7 +85,7 @@ while time.time() < deadline:
 | `audio_urls` | array | no | Multiple reference tracks. The limit includes `audio_url`. See [reference media](#reference-media-what-format-to-send) for durations and formats. |
 | `resolution` | string | no | [Seedance 2](#seedance-bytedance) and [HappyWan](#happywan-wan-4) default to `720p`. [Wan 3.0 Unmoderated](#wan-30-unmoderated) defaults to `720p` and Pro to `1080p`. Kling and Veo default to `1080p`. Kling 3.0 / O3 and Veo 3.1 Lite also offer `720p` and `4k`. Kling 3.0 Motion Control also offers `720p`. Kling 2.1 / 2.5 Turbo Pro use `1080p` only. |
 | `hdr` | bool | no | Set `true` only for [HappyWan Prime](#happywan-prime) with `resolution` set to `4k`. Omit for SDR. |
-| `audio` | bool | no | Set `true` to generate sound on Seedance 2 (included) or Kling 2.6 / 3.0 (double price). Omit this field on both HappyWan models, which include native audio. On Wan 3.0 Unmoderated, `false` conflicts with audio references. |
+| `audio` | bool | no | Set `true` to generate sound on Seedance 2 (included) or Kling 2.6 / 3.0 (double price). Omit this field on HappyWan models, `kling-4-5-preview`, and `seedance-2-6-flash`, which include native audio (`audio: false` is rejected with 400 on `kling-4-5-preview` and `seedance-2-6-flash`). On Wan 3.0 Unmoderated, `false` conflicts with audio references. |
 | `mode` | string | no | `standard` / `pro` (default) / `master` for Kling 2.1; `turbo` for 2.5 Turbo Pro. |
 | `character_orientation` | string | no | Kling 3.0 **Motion Control** only. `video` (default) — the output follows the reference clip's framing, clip up to 30s; `image` — the output follows the character image, clip up to 10s. Other models ignore it. |
 | `seed` | int | no | Use `0` to `4294967295` on Seedance 2 or `0` to `2147483647` on Wan 3.0 Unmoderated and Pro. Omit for a random seed. Both HappyWan models reject this field. |
@@ -124,7 +124,7 @@ not round to the nearest supported length, because silently rendering
 | `kling-o3-video` | any integer 3–15 | 5 |
 | `kling-3-0-motion-control` | 5 or 10 | 5 |
 | `seedance-2`, `seedance-2-fast`, `seedance-2-mini` | any integer 4–15 | 5 |
-| `seedance-2-5`, `seedance-2-6` | any integer **4–30** | 5 |
+| `seedance-2-5`, `seedance-2-6`, `seedance-2-5-flash`, `seedance-2-6-flash` | any integer **4–30** | 5 |
 | `seedance-1-0-pro`, `seedance-1-5-pro` | 5 | 5 |
 
 <Callout kind="warning">
@@ -213,6 +213,8 @@ time.
 | `happywan-wan4`, `happywan-prime` | ✅ | ✅ with start frame | ✅ ≤50 | ✅ ≤10 | ✅ ≤10 |
 | `wan-3-0-unmoderated`, `wan-3-0-pro-unmoderated` | ✅ | ✅ with start frame | ✅ ≤5 | ✅ ≤3 | ✅ ≤5 |
 | `seedance-2-5`, `seedance-2-6` | ✅ | ✅ | ✅ ≤30 | ✅ ≤10 | ✅ ≤10 |
+| `seedance-2-5-flash` | ✅ | ✅ with start frame | ✅ ≤30 (≤50 total) | ✅ ≤10 | ✅ ≤10 |
+| `seedance-2-6-flash` | ✅ | ✅ with start frame | ✅ ≤10 (≤20 total) | ✅ ≤5 | ✅ ≤5 |
 | `seedance-2` | ✅ | ✅ | ✅ ≤9 | ✅ ≤3 | ✅ ≤3 |
 | `seedance-2-fast`, `seedance-2-mini` | ✅ | ✅ | ✅ ≤9 | ✅ ≤3 | ✅ ≤3 |
 | `kling-4-5-preview` | ✅ | ✅ with start frame | ✖ | ✖ | ✖ |
@@ -344,7 +346,9 @@ Veo rates, check `by_resolution_usd` and the defaults in `assumes`.
 | Seedance 1.5 Pro | `seedance-1-5-pro` | $0.160 | ByteDance 720p, 5s, t2v + i2v (per video) |
 | Seedance 2 | `seedance-2` | $0.122–$1.40 / s | ByteDance 480p–4k, **billed per second, rate depends on resolution** (720p: $0.272/s, 5s ≈ $1.36) |
 | Seedance 2.5 | `seedance-2-5` | $0.114–$1.005 / s | 480p / 720p / 1080p / 4k, 4–30 s, [480p drafts](#1080p-on-seedance-25-draft-final) |
+| [Seedance 2.5 Flash](#seedance-25-flash-26-flash) | `seedance-2-5-flash` | $0.0544–$0.1210 / s | 480p / 720p, 4–30 s, native audio, first/last frame, up to 50 multimodal references |
 | [Seedance 2.6](#seedance-26) | `seedance-2-6` | $0.389–$1.555 / s | 720p / 1080p / 4k, 4–30 s, up to 30 images, 10 videos and 10 audio tracks |
+| [Seedance 2.6 Flash](#seedance-25-flash-26-flash) | `seedance-2-6-flash` | $0.0404–$0.1633 / s | 480p / 720p / 1080p, 4–30 s, native stereo audio, up to 20 references, `edit` / `extend` |
 | Seedance 2 Fast | `seedance-2-fast` | $0.13–$0.27 / s | Faster, cheaper Seedance 2 line — 480p / 720p, 4–15s, billed per second |
 | Seedance 2 Mini | `seedance-2-mini` | $0.08–$0.17 / s | Smallest Seedance 2 line — 480p / 720p, 4–15s, billed per second |
 | Alibaba Wan 2.2 Fast | `wan-2-2-fast` | $0.120 | 720p fast tier |
@@ -578,7 +582,9 @@ resolution, clip length and reference video determine the charge.
 | `seedance-1-5-pro` | Seedance 1.5 Pro | 720p | 5s | t2v, i2v | **Flat $0.160 / video** |
 | `seedance-2` | Seedance 2 | 480p / 720p / 1080p / 4k | 4–15s (5) | t2v, i2v, first/last-frame, ref-to-video (image + video + audio refs) | **Per second, by resolution — see below** |
 | `seedance-2-5` | Seedance 2.5 | 480p / 720p / 1080p / 4k (or a 480p [draft → 1080p final](#1080p-on-seedance-25-draft-final)) | **4–30s** (5) | t2v, i2v, first/last-frame, ref-to-video (image + video + audio refs) | **Per second, by resolution — see below** |
+| `seedance-2-5-flash` | [Seedance 2.5 Flash](#seedance-25-flash-26-flash) | 480p / 720p | **4–30s** (5) | t2v, i2v, first/last-frame, ref-to-video (≤50 refs) | **Per second, by resolution** |
 | `seedance-2-6` | [Seedance 2.6](#seedance-26) | 720p / 1080p / 4k | **4–30s** (5) | t2v, i2v, first/last-frame, ref-to-video | **Per second, by resolution** |
+| `seedance-2-6-flash` | [Seedance 2.6 Flash](#seedance-25-flash-26-flash) | 480p / 720p / 1080p | **4–30s** (5) | t2v, i2v, first/last-frame, ref-to-video (≤20 refs), `edit` / `extend` | **Per second, by resolution** |
 | `seedance-2-fast` | Seedance 2 Fast | 480p / 720p | 4–15s (5) | t2v, i2v, first/last-frame, ref-to-video | **Per second, by resolution** |
 | `seedance-2-mini` | Seedance 2 Mini | 480p / 720p | 4–15s (5) | t2v, i2v, first/last-frame, ref-to-video | **Per second, by resolution** |
 
@@ -756,6 +762,34 @@ six-second `video_url`, the same request costs (5 + 6) × $0.957 =
 **$10.527**. Only video references change the rate. If the clip length
 is unknown, the estimate allows for 30 input seconds. Read `data.cost_usd`
 when the job completes for the actual charge.
+
+#### Seedance 2.5 Flash & 2.6 Flash
+
+Fast, lower-cost Seedance tiers for 4–30 second MP4 generation (default 5 s at `720p`), billed per second. Dot-separated aliases `seedance-2.5-flash` and `seedance-2.6-flash` are accepted.
+
+| Model | Resolution | USD / output s (without ref video) | USD / (input + output) s (with ref video) |
+|---|---|---:|---:|
+| `seedance-2-5-flash` | `480p` | $0.0544 | $0.0334 |
+| `seedance-2-5-flash` | `720p` (default) | $0.1210 | $0.0743 |
+| `seedance-2-6-flash` | `480p` | $0.0404 | $0.0241 |
+| `seedance-2-6-flash` | `720p` (default) | $0.0812 | $0.0484 |
+| `seedance-2-6-flash` | `1080p` | $0.1633 | $0.0972 |
+
+When a reference video is attached, the total billed duration is `(output seconds + measured reference seconds)` at the reference rate, floored at the standard plain-output price (`max(plain_price, ref_price)`). Unmeasurable reference clips default to the 30-second input cap on `/estimate`.
+
+- **Aspect ratios:** fixed ratios only — `16:9`, `9:16`, `4:3`, `3:4`, `1:1`, `21:9`. Passing `auto` or `adaptive` returns HTTP `400` before dispatch.
+- **Frames vs references:** `image_url` (+ optional `last_frame_url`, matching start-frame aspect ratio) and reference media (`reference_image_urls`, `video_urls`, `audio_urls`) are mutually exclusive. Audio references require at least one image or video reference.
+- **Reference caps & prompt length:**
+  - `seedance-2-5-flash`: up to **50** combined assets (≤30 images, ≤10 videos, ≤10 audios), prompt up to **30,000** characters, optional `audio` (`true` or `false`), `video_task` not supported.
+  - `seedance-2-6-flash`: up to **20** combined assets (≤10 images, ≤5 videos, ≤5 audios), prompt up to **15,000** characters, native stereo audio always enabled (`audio_required: true`; `audio: false` is rejected with HTTP `400`), supports `video_task` (`"edit"` or `"extend"`) with at least one reference video.
+- **Output format & flags:** MP4 only. `return_last_frame` and 480p drafts are not supported on the Flash tiers.
+
+```bash
+curl -X POST https://api.gpuniq.com/v1/llm/videos/jobs \
+  -H "X-API-Key: $GPUNIQ_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"seedance-2-6-flash","prompt":"A paper lantern floats above a quiet misty canal at dusk.","duration":5,"resolution":"720p","aspect_ratio":"16:9"}'
+```
 
 #### `seedance-2-5` — exact request contract
 
