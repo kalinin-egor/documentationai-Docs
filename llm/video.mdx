@@ -31,7 +31,6 @@ The catalog covers text-to-video (`t2v` — prompt only), image-to-video
 (`i2v` — pass `image_url` as the start frame), first/last-frame
 interpolation, reference-to-video, and video-to-video motion control
 (`v2v` — pass `video_url` plus `image_url` for the conditioning frame).
-Avatar SKUs take an audio reference URL in the request body.
 
 ```python Python
 import time, requests
@@ -84,11 +83,11 @@ while time.time() < deadline:
 | `reference_image_urls` | array | no | Subject or style references in JPG, PNG or WebP format. |
 | `audio_url` | string | no | Reference track in MP3 or WAV format. Seedance 2 requires an accompanying image or video reference. |
 | `audio_urls` | array | no | Multiple reference tracks. The limit includes `audio_url`. See [reference media](#reference-media-what-format-to-send) for durations and formats. |
-| `resolution` | string | no | [Seedance 2](#seedance-bytedance) and [HappyWan](#happywan-wan-4) default to `720p`. [Wan 3.0 Unmoderated](#wan-30-unmoderated) defaults to `720p` and Pro to `1080p`. Kling and Veo default to `1080p`. Kling 3.0 / O3 and Veo 3.1 also offer `720p` and `4k`. Kling 2.6 / 3.0 Motion Control also offer `720p`. Kling 2.1 / 2.5 Turbo Pro use `1080p` only. |
+| `resolution` | string | no | [Seedance 2](#seedance-bytedance) and [HappyWan](#happywan-wan-4) default to `720p`. [Wan 3.0 Unmoderated](#wan-30-unmoderated) defaults to `720p` and Pro to `1080p`. Kling and Veo default to `1080p`. Kling 3.0 / O3 and Veo 3.1 Lite also offer `720p` and `4k`. Kling 3.0 Motion Control also offers `720p`. Kling 2.1 / 2.5 Turbo Pro use `1080p` only. |
 | `hdr` | bool | no | Set `true` only for [HappyWan Prime](#happywan-prime) with `resolution` set to `4k`. Omit for SDR. |
 | `audio` | bool | no | Set `true` to generate sound on Seedance 2 (included) or Kling 2.6 / 3.0 (double price). Omit this field on both HappyWan models, which include native audio. On Wan 3.0 Unmoderated, `false` conflicts with audio references. |
 | `mode` | string | no | `standard` / `pro` (default) / `master` for Kling 2.1; `turbo` for 2.5 Turbo Pro. |
-| `character_orientation` | string | no | Kling 2.6 / 3.0 **Motion Control** only. `video` (default) — the output follows the reference clip's framing, clip up to 30s; `image` — the output follows the character image, clip up to 10s. Other models ignore it. |
+| `character_orientation` | string | no | Kling 3.0 **Motion Control** only. `video` (default) — the output follows the reference clip's framing, clip up to 30s; `image` — the output follows the character image, clip up to 10s. Other models ignore it. |
 | `seed` | int | no | Use `0` to `4294967295` on Seedance 2 or `0` to `2147483647` on Wan 3.0 Unmoderated and Pro. Omit for a random seed. Both HappyWan models reject this field. |
 | `output_format` | string | no | Container of the delivered file: `mp4` (default, H.264), `mov` or `webm`. Not every route encodes every container — `mov` and `webm` are served on `seedance-2-5`, `seedance-2` / `-fast` / `-mini`, `kling-3-0`, `kling-o3-video`, `kling-2-6` and `kling-2-5-turbo-pro`; `seedance-2-5` additionally serves `mov` on its second route. Every other model is MP4-only. A container the model's routes cannot encode is a **400 before the job starts** — the field is never dropped silently, because a clip in the wrong container is a clip you would pay for twice. The kickoff receipt echoes it in `inputs.output_format`. |
 | `output_quality` | int | no | Omit this field. HappyWan and Wan 3.0 Unmoderated reject it. To request more detail, choose a higher supported `resolution`. |
@@ -117,14 +116,13 @@ not round to the nearest supported length, because silently rendering
 | `minimax-h3` | 4–15 s from text, 5–15 s with one video reference | 5 |
 | `happywan-wan4`, `happywan-prime` | 2–45 s (4–45 s for 480p text-only jobs) | 5 |
 | `wan-3-0-unmoderated`, `wan-3-0-pro-unmoderated` | any integer 2–30 | 5 |
-| `veo-3-1-lite` / `veo-3-1-fast` / `veo-3-1-quality` | **4, 6 or 8 — nothing else** | 8 |
-| `veo-3-1-fast` / `-lite` *with* `reference_image_urls` | **8 only** | 8 |
+| `veo-3-1-lite` | **4, 6 or 8 — nothing else** | 8 |
+| `veo-3-1-lite` *with* `reference_image_urls` | **8 only** | 8 |
 | `kling-2-1`, `kling-2-5-turbo-pro`, `kling-2-6` | 5 or 10 | 5 |
 | `kling-3-0` | 5 or 10 (multi-shot to 15) | 5 |
 | `kling-4-5-preview` | any integer 3–30 | 5 |
 | `kling-o3-video` | any integer 3–15 | 5 |
-| `kling-2-6-motion-control`, `kling-3-0-motion-control` | 5 or 10 | 5 |
-| `kling-avatar-pro`, `kling-avatar-standard` | any integer 1–15 | 5 |
+| `kling-3-0-motion-control` | 5 or 10 | 5 |
 | `seedance-2`, `seedance-2-fast`, `seedance-2-mini` | any integer 4–15 | 5 |
 | `seedance-2-5`, `seedance-2-6` | any integer **4–30** | 5 |
 | `seedance-1-0-pro`, `seedance-1-5-pro` | 5 | 5 |
@@ -219,9 +217,8 @@ time.
 | `seedance-2-fast`, `seedance-2-mini` | ✅ | ✅ | ✅ ≤9 | ✅ ≤3 | ✅ ≤3 |
 | `kling-4-5-preview` | ✅ | ✅ with start frame | ✖ | ✖ | ✖ |
 | `kling-o3-video` | ✅ | ✅ | ✅ ≤4 | ✖ | ✖ |
-| `veo-3-1-fast` / `veo-3-1-lite` | ✅ | ✅ | ✅ ≤3 (8 s only) | ✖ | ✖ |
-| `veo-3-1-quality` | ✅ | ✅ | ✖ | ✖ | ✖ |
-| `kling-2-6-motion-control` / `kling-3-0-motion-control` | ✅ **required** | ✖ | ✖ | ✅ **required** | ✖ |
+| `veo-3-1-lite` | ✅ | ✅ | ✅ ≤3 (8 s only) | ✖ | ✖ |
+| `kling-3-0-motion-control` | ✅ **required** | ✖ | ✖ | ✅ **required** | ✖ |
 | `kling-2-1`, `kling-2-5-turbo-pro`, `kling-2-6`, `kling-3-0` | ✅ | ✅ (2.1/2.6/3.0) | ✖ | ✖ | ✖ |
 | `seedance-1-0-pro`, `seedance-1-5-pro` | ✅ | ✖ | ✖ | ✖ | ✖ |
 
@@ -230,8 +227,8 @@ guide the subject or style. On HappyWan, choose either frame guidance
 or reference media. On Seedance 2, attaching a reference turns `image_url`
 into another reference and disables the end frame.
 
-Motion control is the strictest shape here: `kling-2-6-motion-control`
-and `kling-3-0-motion-control` need **both** `image_url` (the character /
+Motion control is the strictest shape here: `kling-3-0-motion-control`
+needs **both** `image_url` (the character /
 subject frame) and `video_url` (the motion to transfer). Either one alone
 is a 400 naming the missing field.
 
@@ -333,18 +330,13 @@ Veo rates, check `by_resolution_usd` and the defaults in `assumes`.
 | [HappyWan (Wan 4)](#happywan-wan-4) | `happywan-wan4` | from $0.07004 / output s | Reference video billed separately |
 | [HappyWan Prime](#happywan-prime) | `happywan-prime` | from $0.094154 / output s | Up to 4K HDR, separate reference video rate |
 | Google Veo 3.1 Lite | `veo-3-1-lite` | from $0.30 | 720p / 1080p / 4K, 4–8s; i2v, first/last frame, reference-to-video |
-| Google Veo 3.1 Fast | `veo-3-1-fast` | from $0.60 | 720p / 1080p / 4K, 4–8s; i2v, first/last frame, reference-to-video |
-| Google Veo 3.1 Quality | `veo-3-1-quality` | from $2.50 | Flagship; 720p / 1080p / 4K, 4–8s; i2v, first/last frame |
 | Kling 2.1 Pro | `kling-2-1` | $0.405 | Standard / Pro / Master tiers, 5s or 10s, i2v |
 | Kling 2.5 Turbo Pro | `kling-2-5-turbo-pro` | $0.315 | 5s or 10s, t2v / i2v |
 | Kling 2.6 | `kling-2-6` | $0.315 | Optional audio, 5s or 10s, t2v / i2v |
 | Kling 3.0 | `kling-3-0` | $0.504 | 720p / 1080p / 4K, audio, multi-shot to 15s |
 | [Kling 4.5 Preview](#kling-45-preview) | `kling-4-5-preview` | $0.0813–$0.3028 / s | 480p / 1080p (no 720p), 3–30s, native audio; t2v, first/last frame |
 | Kling O3 (Video) | `kling-o3-video` | from $0.076 / s | 720p / 1080p / 4K, native audio, 3–15s; t2v / i2v, first+last frame, reference images (≤4) |
-| Kling 2.6 Motion Control | `kling-2-6-motion-control` | $0.504 | 720p / 1080p video-to-video |
 | Kling 3.0 Motion Control | `kling-3-0-motion-control` | $0.756 | 720p / 1080p video-to-video |
-| Kling AI Avatar Pro | `kling-avatar-pro` | $1.035 | 1080p lip-sync, up to 15s |
-| Kling AI Avatar Standard | `kling-avatar-standard` | $0.506 | 720p lip-sync, up to 15s |
 | [MiniMax H3](#minimax-h3) | `minimax-h3` | $0.064–$0.104 / output s | 768p, 2K for text-only jobs |
 | Hailuo 02 | `hailuo-02` | $0.200 | 768p, 6s default |
 | Hailuo 2.3 | `hailuo-2-3` | $0.350 | 768p 6s |
@@ -490,16 +482,16 @@ This creates a new 5–15 second MP4 at 768p. Input seconds are free. The exampl
 
 For a text-only request, omit the reference and choose 4–15 seconds at `768p` ($0.064/s) or `2k` ($0.104/s).
 
-### Veo 3.1 (Google)
+### Veo 3.1 Lite (Google)
 
-All three Veo tiers are billed **per video, by resolution**. Duration
+`veo-3-1-lite` is billed **per video, by resolution**. Duration
 can be 4, 6 or 8 seconds (default 8) and does not change the price.
 
-| Resolution | Lite | Fast | Quality |
-|------------|------|------|---------|
-| `720p` | $0.30 | $0.60 | $2.50 |
-| `1080p` **(default)** | $0.35 | $0.65 | $2.55 |
-| `4k` | $1.50 | $1.80 | $3.70 |
+| Resolution | Lite (`veo-3-1-lite`) |
+|------------|-----------------------|
+| `720p` | $0.30 |
+| `1080p` **(default)** | $0.35 |
+| `4k` | $1.50 |
 
 <Callout kind="info">
   **Omitting `resolution` gives you 1080p, not 720p** — the video job
@@ -511,12 +503,11 @@ can be 4, 6 or 8 seconds (default 8) and does not change the price.
 </Callout>
 
 - **First + last frame** — `image_url` (first frame) + `last_frame_url`
-  (last frame) on **all three tiers**; the clip interpolates between
+  (last frame); the clip interpolates between
   the two frames and the order is honoured.
 - **Reference-to-video** — up to **3 reference images** via
-  `reference_image_urls` on `veo-3-1-fast` / `veo-3-1-lite` (8-second
-  clips only; not available on Quality). Mutually exclusive with
-  `last_frame_url`.
+  `reference_image_urls` on `veo-3-1-lite` (8-second
+  clips only). Mutually exclusive with `last_frame_url`.
 - `aspect_ratio`: `16:9` (default), `9:16`, or `auto` (follows the
   input image geometry).
 - On a provider fallback the charge follows the serving upstream's
@@ -573,8 +564,7 @@ characters.
   `last_frame_url` may ride along as start / end anchors.
 - **No reference video.** `video_url` / `video_urls` are rejected with a
   400 on this model: the upstream accepts a clip at submit and then
-  fails the render. For video-to-video use
-  `kling-2-6-motion-control` / `kling-3-0-motion-control`.
+  fails the render. For video-to-video use `kling-3-0-motion-control`.
 
 ### Seedance (ByteDance)
 

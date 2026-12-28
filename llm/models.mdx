@@ -122,7 +122,7 @@ Completions rejects this ID with `model_not_found`. The request has no
 generation charge.
 
 For chat, choose an ID from `GET /v1/openai/models`, for example
-`gpt-6.1-sol` or `gemini-2.5-flash`. Read that model's input and output
+`gpt-6.1-sol` or `gemini-2.5-flash-lite`. Read that model's input and output
 rates from the catalog using your API key and set `max_tokens` to limit
 output. For typed classification or extraction, a separate model,
 `~typesafe/jev-latest`, accepts `state` and `questions` at
@@ -246,16 +246,16 @@ is the map of what's on the shelf.
 | Vendor | Lines available | Best for |
 |--------|-----------------|----------|
 | **Anthropic** | Claude Opus 5, Sonnet 5, Fable 5; Opus 4.8 / 4.7 / 4.6 / 4.5, Sonnet 4.6 / 4.5, Haiku 4.5 | General reasoning, coding, agents |
-| **OpenAI** | GPT-6 Astra; GPT-5.6, 5.5, 5.4, 5.2 Pro; the Codex line (5.3 / 5.2 / 5.1); o3, o3-pro, o4-mini; GPT-4.1, GPT-4o | Reasoning, structured output, vision |
-| **Google** | Gemini 3.7 Flash, 3.5 Flash, 3.1 Pro, 3 Pro / Flash, 2.5 Pro / Flash; Gemma 4 / 3 | Long context, fast batch work |
-| **xAI** | Grok 4.5, 4.3, 4.2, 4.1 (incl. Thinking / Fast), Grok 4, `grok-code-fast-1` | Real-time knowledge, low latency |
-| **DeepSeek** | V4.1 Flash (+ Abliterated), V4 Pro / Flash, V3.2 (+ Thinking), V3.1 / Terminus, R1 family, Chat, OCR | Cost-efficient reasoning, OCR |
-| **Qwen** (Alibaba) | Qwen3.6 Max / Plus / Flash, Qwen3.5 line, QwQ, Qwen-VL | Open-weight scale, vision, cheap long context |
-| **Zhipu** | GLM-5.2, 5.1, 5, 4.7 (+ Flash / Thinking), GLM-4V, GLM-OCR | Multilingual, OCR, low cost |
-| **Moonshot** | Kimi K2.7 Code, K2.6, K2.5, K2 (+ Thinking), Moonshot v1 | Long context, agentic coding |
-| **ByteDance** | Doubao Seed 1.6 (+ Thinking / Flash / Lite), Doubao 1.5 Pro | Chinese-first workloads |
-| **MiniMax** | M3, M2.7, M2.5, M2.1, M2 | Balanced cost, multilingual |
-| **Xiaomi** | MiMo v2.5 / v2.5 Pro | Low-cost reasoning |
+| **OpenAI** | GPT-6 Astra / Sol / Luna / Terra; GPT-5.6, 5.5, 5.4 (+ Mini / Nano / Pro), 5.2 (+ Pro), 5.1; GPT-5.3 Codex; GPT-4.1 (+ Mini), GPT-4o (+ Mini) | Reasoning, structured output, vision |
+| **Google** | Gemini 4, 3.8 / 3.7 / 3.6 / 3.5 Flash, 3.1 Pro / Flash Lite, 3 Pro / Flash, 2.5 Flash Lite; Gemma 4 / 3 | Long context, fast batch work |
+| **xAI** | Grok 4.7, 4.6 | Real-time knowledge, low latency |
+| **DeepSeek** | V4.1 Flash (+ Abliterated), V4 Pro / Flash, V3.2 (+ Thinking) | Cost-efficient reasoning |
+| **Qwen** (Alibaba) | Qwen4 Max / 35B, Qwen3.8, Qwen3.6 Plus / Flash, Qwen3.5 Flash / 397B / 35B / 27B, Qwen3 Coder 30B, Qwen3-VL | Open-weight scale, vision, cheap long context |
+| **Zhipu** | GLM-5.3 (+ Flash), 5.2, 5.1, 5, 4.7, 4.6, 4.5 Air | Multilingual, low cost |
+| **Moonshot** | Kimi K3, K2.7 Code, K2.6, K2.5 | Long context, agentic coding |
+| **ByteDance** | Seed 2.1 Pro / Turbo, Seed 2.0 Mini / Lite | Multilingual workloads |
+| **MiniMax** | M3, M2.7, M2.5 | Balanced cost, multilingual |
+| **Xiaomi** | MiMo v2.6 Flash | Low-cost reasoning |
 
 Filter the catalog by `category` to narrow it — `flagship` for the top of each
 line, `fast` for the cheap high-throughput tier.

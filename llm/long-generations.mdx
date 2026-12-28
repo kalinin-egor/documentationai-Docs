@@ -157,7 +157,7 @@ Once the job starts, the worker continues if the client disconnects. It settles 
 
 ## 4. Reasoning models need extra `max_tokens` headroom
 
-Models with hidden chain-of-thought reasoning (Gemini 3 Pro, GPT-5 o3, DeepSeek R1 / V3.2 Thinking, Claude Opus 4.7 thinking) burn tokens on reasoning **before** they emit a single output token. With a tight `max_tokens` you can hit the cap before the model gets to the actual answer:
+Models with hidden chain-of-thought reasoning (Gemini 3 Pro, GPT-5.4 Pro, DeepSeek V3.2 Thinking, Claude Opus 4.7 thinking) burn tokens on reasoning **before** they emit a single output token. With a tight `max_tokens` you can hit the cap before the model gets to the actual answer:
 
 ```jsonc
 {

@@ -129,7 +129,7 @@ The edge proxy closes inbound connections after ~100 seconds of streaming silenc
 | > 4096 output tokens **OR** slow / reasoning model | **Set `"stream": true`**. |
 | Client can't speak SSE | Use `POST /v1/llm/chat/jobs` (long-poll). |
 
-Reasoning models (Gemini 3 Pro, DeepSeek R1, o3, Claude Opus thinking) burn
+Reasoning models (Gemini 3 Pro, DeepSeek V3.2 Thinking, GPT-5.4 Pro, Claude Opus thinking) burn
 tokens on hidden chain-of-thought before the visible reply, so they need extra
 `max_tokens` headroom — see [Long generations](/llm/long-generations) for the
 full streaming / job-based / reasoning-token recipe.
