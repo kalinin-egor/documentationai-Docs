@@ -236,9 +236,14 @@ print(msg.content[0].text)
   fields such as Claude Code Auto Mode's `classifier_context` are allowed and
   forwarded verbatim.
 - **Adaptive thinking & sampling parameters:** `claude-haiku-5-5`,
-  `claude-sonnet-5`, `claude-opus-5`, and `claude-fable-5-2` require adaptive
-  thinking on native `/v1/messages`: `thinking.type: "enabled"` is normalized
-  to `"adaptive"`, and incompatible sampling parameters are omitted.
+  `claude-sonnet-5`, `claude-opus-5`, `claude-fable-5-2`, `claude-opus-5-6`,
+  and `claude-sonnet-5-6` require adaptive thinking on native `/v1/messages`:
+  `thinking.type: "enabled"` is normalized to `"adaptive"` (and on
+  `claude-opus-5-6` / `claude-sonnet-5-6`, `thinking.type: "disabled"` is also
+  normalized to `"adaptive"`), and incompatible sampling parameters are omitted.
+  On OpenAI-compatible and Responses routes, `reasoning.enabled: false` /
+  `effort: "none"` for `claude-sonnet-5-5`, `claude-opus-5-6`, and
+  `claude-sonnet-5-6` also normalize to adaptive-compatible reasoning.
   `claude-haiku-5` also strips unsupported sampling parameters.
 - **Flat `tool_choice`:** When bridging function tool choices, both nested
   `{"type": "function", "function": {"name": "..."}}` and flat
