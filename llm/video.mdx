@@ -83,9 +83,9 @@ while time.time() < deadline:
 | `reference_image_urls` | array | no | Subject or style references in JPG, PNG or WebP format. |
 | `audio_url` | string | no | Reference track in MP3 or WAV format. Seedance 2 requires an accompanying image or video reference. |
 | `audio_urls` | array | no | Multiple reference tracks. The limit includes `audio_url`. See [reference media](#reference-media-what-format-to-send) for durations and formats. |
-| `resolution` | string | no | [Seedance 2](#seedance-bytedance) and [HappyWan](#happywan-wan-4) default to `720p`. [Wan 3.0 Unmoderated](#wan-30-unmoderated) defaults to `720p` and Pro to `1080p`. Kling and Veo default to `1080p`. Kling 3.0 / O3 and Veo 3.1 Lite also offer `720p` and `4k`. Kling 3.0 Motion Control also offers `720p`. Kling 2.1 / 2.5 Turbo Pro use `1080p` only. |
+| `resolution` | string | no | [Seedance 2](#seedance-bytedance) and [HappyWan](#happywan-wan-4) default to `720p`. [Wan 3.0 Unmoderated](#wan-30-unmoderated) defaults to `720p` and Pro to `1080p`. Hailuo 2.3 supports `768p` (default) and `1080p`; Hailuo 02 supports `512p` and `768p` (default) — `720p` is automatically mapped to `768p` on both. Kling and Veo default to `1080p`. Kling 3.0 / O3 and Veo 3.1 Lite also offer `720p` and `4k`. Kling 3.0 Motion Control also offers `720p`. Kling 2.1 / 2.5 Turbo Pro use `1080p` only. |
 | `hdr` | bool | no | Set `true` only for [HappyWan Prime](#happywan-prime) with `resolution` set to `4k`. Omit for SDR. |
-| `audio` | bool | no | Set `true` to generate sound on Seedance 2 (included) or Kling 2.6 / 3.0 (double price). Omit this field on both HappyWan models, which include native audio. On Wan 3.0 Unmoderated, `false` conflicts with audio references. |
+| `audio` | bool | no | Set `true` to generate sound on Seedance 2 (included) or Kling 2.6 / 3.0 (double price). Both HappyWan models include native audio by default; pass `false` to deliver a silent MP4 (audio track stripped). On Wan 3.0 Unmoderated, `false` conflicts with audio references. |
 | `mode` | string | no | `standard` / `pro` (default) / `master` for Kling 2.1; `turbo` for 2.5 Turbo Pro. |
 | `character_orientation` | string | no | Kling 3.0 **Motion Control** only. `video` (default) — the output follows the reference clip's framing, clip up to 30s; `image` — the output follows the character image, clip up to 10s. Other models ignore it. |
 | `seed` | int | no | Use `0` to `4294967295` on Seedance 2 or `0` to `2147483647` on Wan 3.0 Unmoderated and Pro. Omit for a random seed. Both HappyWan models reject this field. |
@@ -338,8 +338,8 @@ Veo rates, check `by_resolution_usd` and the defaults in `assumes`.
 | Kling O3 (Video) | `kling-o3-video` | from $0.076 / s | 720p / 1080p / 4K, native audio, 3–15s; t2v / i2v, first+last frame, reference images (≤4) |
 | Kling 3.0 Motion Control | `kling-3-0-motion-control` | $0.756 | 720p / 1080p video-to-video |
 | [MiniMax H3](#minimax-h3) | `minimax-h3` | $0.064–$0.104 / output s | 768p, 2K for text-only jobs |
-| Hailuo 02 | `hailuo-02` | $0.200 | 768p, 6s default |
-| Hailuo 2.3 | `hailuo-2-3` | $0.350 | 768p 6s |
+| Hailuo 02 | `hailuo-02` | $0.200 | 512p / 768p, 6s default |
+| Hailuo 2.3 | `hailuo-2-3` | $0.350 | 768p / 1080p, 6s default |
 | Seedance 1.0 Pro | `seedance-1-0-pro` | $0.210 | ByteDance 720p, 5s, t2v + i2v (per video) |
 | Seedance 1.5 Pro | `seedance-1-5-pro` | $0.160 | ByteDance 720p, 5s, t2v + i2v (per video) |
 | Seedance 2 | `seedance-2` | $0.122–$1.40 / s | ByteDance 480p–4k, **billed per second, rate depends on resolution** (720p: $0.272/s, 5s ≈ $1.36) |
@@ -371,7 +371,7 @@ Veo rates, check `by_resolution_usd` and the defaults in `assumes`.
 
 ### HappyWan (Wan 4)
 
-Use `happywan-wan4` to generate an MP4 with native audio. This example requests a four-second 480p clip from a text prompt.
+Use `happywan-wan4` to generate an MP4 with native audio (or pass `"audio": false` for a silent MP4). This example requests a four-second 480p clip from a text prompt.
 
 ```bash
 curl -X POST https://api.gpuniq.com/v1/llm/videos/jobs \
@@ -399,7 +399,7 @@ GPUniq applies the two public rates separately. For example, 5 seconds of output
 Use `happywan-prime` for 4K output with optional HDR. Prime accepts 2–45 seconds
 (4–45 for 480p text-only jobs) and follows the same
 [frame and reference rules as HappyWan](#happywan-wan-4). It delivers MP4 with native
-audio. Omit `audio`, `seed`, `mode`, `output_quality` and `video_task`.
+audio by default (pass `"audio": false` for a silent MP4). Omit `seed`, `mode`, `output_quality` and `video_task`.
 
 For HDR, send `"resolution": "4k"` and `"hdr": true` together.
 The catalog lists the HDR price under `4k-hdr`. A 4K request without the

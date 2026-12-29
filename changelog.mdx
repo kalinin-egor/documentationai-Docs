@@ -7,6 +7,17 @@ description: Track the latest updates and improvements to GPUniq.
   Questions about a release? Contact [GPUniq support on Telegram](https://t.me/GPUniq_bot).
 </Callout>
 
+<Update label="2026-12-29" description="Video API updates: HappyWan silent output, Hailuo resolutions, Seedance validation, and Luma Ray 3.2 retirement" tags={["improvement", "fix", "llm"]}>
+
+## Video
+
+- **HappyWan (`happywan-wan4`, `happywan-prime`):** Both models now accept `audio: true` (default native audio) and `audio: false` (delivers a silent MP4 with the audio track removed).
+- **Hailuo (`hailuo-2-3`, `hailuo-02`):** Updated `GET /v1/llm/models/{slug}/limits` to report exact supported resolutions (`768p` / `1080p` for `hailuo-2-3`; `512p` / `768p` for `hailuo-02`). Existing `720p` requests continue to work via automatic mapping to `768p`, while unsupported `1080p` on `hailuo-02` is rejected up front with `invalid_request`.
+- **Seedance 2 (`seedance-2`, `seedance-2-fast`, `seedance-2-mini`):** Enforced validation rejecting `last_frame_url` combined with reference media (`reference_image_urls`, `video_url` / `video_urls`, `audio_url` / `audio_urls`) consistently on both `POST /v1/llm/videos/jobs` and `POST /v1/llm/videos/jobs/estimate`.
+- **Retired model:** Removed `luma-ray-3.2` from public model listings and catalog. New requests targeting `luma-ray-3.2` now fail up front with HTTP `404` (`model_not_found`) and zero charge.
+
+</Update>
+
 <Update label="2026-12-28" description="Catalog cleanup: 36 retired and low-reliability models removed" tags={["breaking", "llm"]}>
 
 ## Catalog
