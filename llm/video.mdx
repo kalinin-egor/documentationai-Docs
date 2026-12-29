@@ -190,7 +190,7 @@ Size and format limits:
 | `image_url`, `last_frame_url` | JPG, PNG, WebP | one image each |
 | `reference_image_urls` | JPG, PNG, WebP | See [image counts by model](#which-model-takes-which-reference-input). |
 | `video_url`, `video_urls` | MP4, WebM, MKV, MOV | Seedance 2.5 and 2.6 accept 2–30 s combined, other Seedance 2 models 2–15 s combined (≤50 MB total). HappyWan and Wan 3.0 Unmoderated accept up to 45 s combined. |
-| `audio_url`, `audio_urls` | MP3, WAV | Up to 30 s per track on Seedance 2.5 and 2.6, up to 15 s combined on other Seedance 2 models. See [track counts by model](#which-model-takes-which-reference-input). |
+| `audio_url`, `audio_urls` | MP3, WAV | 2–30 s per track on Seedance 2.5 and 2.6, up to 15 s combined on other Seedance 2 models. Tracks longer than 30 s are rejected up front with HTTP `400` (`invalid_request`) and zero charge; tracks shorter than 2 s are padded with silence automatically. See [track counts by model](#which-model-takes-which-reference-input). |
 
 Reference **video** resolution and container are unrestricted: 1080p/4K
 and non-MP4 sources are transcoded to ≤720p MP4 on our side before
@@ -842,7 +842,7 @@ field; it is also listed by `GET /v1/llm/models/catalog`).
 |-------|---------|-------|
 | `reference_image_urls` | JPG, PNG, WebP | ≤ 30 images (`image_url` counts as one of them in reference mode) |
 | `video_url` + `video_urls` | any common container (MP4, WebM, MKV, MOV) | ≤ 10 clips, 2–30 s combined, ≤ 50 MB total |
-| `audio_url` + `audio_urls` | MP3, WAV | ≤ 10 tracks, ≤ 30 s per track |
+| `audio_url` + `audio_urls` | MP3, WAV | ≤ 10 tracks, 2–30 s per track (tracks > 30 s return `400` at submit; tracks < 2 s are padded with silence) |
 | `image_url`, `last_frame_url` | JPG, PNG, WebP | one image each |
 
 <Callout kind="info">
