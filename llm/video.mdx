@@ -350,8 +350,8 @@ Veo rates, check `by_resolution_usd` and the defaults in `assumes`.
 | Alibaba Wan 2.2 Fast | `wan-2-2-fast` | $0.120 | 720p fast tier |
 | Alibaba Wan 2.5 | `wan-2-5` | $0.600 | 720p 5s |
 | Alibaba Wan 2.6 | `wan-2-6` | $0.800 | 720p 5s flagship |
-| [Wan 3.0 Unmoderated](#wan-30-unmoderated) | `wan-3-0-unmoderated` | $0.062–$0.247 / s | 480p / 720p / 1080p, 2–30 s |
-| [Wan 3.0 Pro Unmoderated](#wan-30-unmoderated) | `wan-3-0-pro-unmoderated` | $0.222–$0.284 / s | 1080p / 2k / 4k, 2–30 s |
+| [Wan 3.0 Unmoderated](#wan-30-unmoderated) | `wan-3-0-unmoderated` | $0.0592–$0.2320 / s | 480p / 720p / 1080p, 2–30 s |
+| [Wan 3.0 Pro Unmoderated](#wan-30-unmoderated) | `wan-3-0-pro-unmoderated` | $0.2208–$0.2816 / s | 1080p / 2k / 4k, 2–30 s |
 | Wan Animate | `wan-animate` | $0.150 | 720p animation |
 | Happy Horse | `happy-horse` | $0.160 | 720p |
 | Grok Imagine Video | `grok-imagine-video` | $0.300 | xAI video, 6s |
@@ -432,12 +432,12 @@ so content checks can still reject a request. Both return MP4 and accept
 
 | Model | Resolution | USD per second |
 |---|---|---:|
-| `wan-3-0-unmoderated` | `480p` | $0.062 |
-| `wan-3-0-unmoderated` | `720p` (default) | $0.124 |
-| `wan-3-0-unmoderated` | `1080p` | $0.247 |
-| `wan-3-0-pro-unmoderated` | `1080p` (default) | $0.222 |
-| `wan-3-0-pro-unmoderated` | `2k` | $0.247 |
-| `wan-3-0-pro-unmoderated` | `4k` | $0.284 |
+| `wan-3-0-unmoderated` | `480p` | $0.0592 |
+| `wan-3-0-unmoderated` | `720p` (default) | $0.1168 |
+| `wan-3-0-unmoderated` | `1080p` | $0.2320 |
+| `wan-3-0-pro-unmoderated` | `1080p` (default) | $0.2208 |
+| `wan-3-0-pro-unmoderated` | `2k` | $0.2448 |
+| `wan-3-0-pro-unmoderated` | `4k` | $0.2816 |
 
 - For frame guidance, send `image_url` and optionally `last_frame_url`.
 - Supply up to 5 images in `reference_image_urls`, 3 clips in `video_urls`
@@ -461,7 +461,7 @@ done
 
 The same rate applies to output and reference video seconds. For example,
 5 seconds of Pro output at 2K with a 3-second reference clip cost
-(5 + 3) × $0.247 = **$1.976**. To render, post the chosen request to
+(5 + 3) × $0.2448 = **$1.9584**. To render, post the chosen request to
 `/v1/llm/videos/jobs` and [poll the returned job](#quick-start).
 
 ### MiniMax H3
