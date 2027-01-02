@@ -7,6 +7,32 @@ description: Track the latest updates and improvements to GPUniq.
   Questions about a release? Contact [GPUniq support on Telegram](https://t.me/GPUniq_bot).
 </Callout>
 
+<Update label="2027-01-02" description="Catalog cleanup, Topaz Video & Image consolidation, and family sorting" tags={["llm", "image", "video", "catalog"]}>
+
+## Catalog visibility cleanup
+
+Hidden 56 unused or unstable models from `GET /v1/llm/models/catalog`, `GET /v1/llm/models/catalog/view`, and `GET /v1/openai/models` to keep the catalog focused and easier to browse. Hidden slugs remain callable by exact slug so existing integrations, usage history, and billing continue working without interruption.
+
+- **Chat (36):** `gemini-4-argon`, `gpt-4o-search-preview`, `qwen3.5-27b`, `qwen3.6-flash`, `qwen3.5-35b-a3b`, `qwen3-coder-30b`, `qwen3-next-80b-instruct`, `qwen3-vl-235b`, `qwen3.6-plus`, `qwen3.5-397b-a17b`, `qwen3.5-flash`, `qwen3.6-35b-a3b`, `glm-5.2`, `glm-4.7`, `glm-4.6`, `glm-4.5-air`, `glm-5`, `glm-5.1`, `kimi-k3`, `kimi-k2.7-code`, `kimi-k2.5`, `kimi-k2.6`, `deepseek-v3.2`, `deepseek-v3.2-thinking`, `gemini-3-pro`, `gemma-3-12b-it`, `gemma-3-27b-it`, `gemma-4-31b-it`, `MiniMax-M2.7`, `minimax-m2.5`, `minimax-m3`, `seed-2.0-lite`, `seed-2.1-pro`, `seed-2.1-turbo`, `seed-2.0-mini`, `ui-tars-1.5-7b`.
+- **Embeddings & Rerank (2):** `text-embedding-ada-002` (use `text-embedding-3-small` or `text-embedding-3-large`), `qwen3-rerank`.
+- **Images (3):** `kling-o1-image` (use `kling-o3-image`), plus variant options `seedream-5-0-lite` (inside `seedream-5`) and `flux-2-flex` (inside `flux-2`).
+- **Video (2):** `kling-3-0-motion-control`, `wan-2-2-fast` (`luma-ray-3.2` is also retired).
+- **Audio & Music (13):** `elevenlabs-audio-isolation`, `elevenlabs-sound-effect-v2`, `elevenlabs-tts-turbo-2-5`, `elevenlabs-v3-dialogue`, `elevenlabs-tts-multilingual-v2`, `extend-music`, `generate-music`, `minimax-music-2-6`, `music-v4-5`, `music-v4-5-extend`, `music-v5`, `music-v5-extend`, `music-v5-5`.
+
+## Topaz Video & Image consolidation
+
+- Consolidated the 17 separate Topaz video catalog rows into a single **`topaz-video`** entry (default `topaz-video-proteus`, **36 modes** in `slugs`).
+- Added a single **`topaz-image`** entry on the Images tab (default `topaz-enhance-standard`, **23 modes** in `slugs`).
+- Both entries include plain-language descriptions (enhancing existing videos/photos rather than generating from text) and show the live credit-metered rate: **`$0.14` per Topaz credit** (also returned as `credit_usd` on catalog rows and `usd_per_credit` on `GET /v1/llm/topaz/models`).
+- Existing Topaz mode slugs and API job endpoints (`POST /v1/llm/topaz/video/jobs`, `POST /v1/llm/topaz/image/jobs`) remain unchanged.
+
+## Catalog sorting
+
+- The web catalog now defaults to **By family** sorting (a single flat list per tab grouping `Claude`, `GPT`, `Gemini`, `DeepSeek`, `Qwen`, `GLM`, `Grok`, `Kimi`, `MiniMax`, `MiMo`, `Gemma`, and other model families together).
+- Popularity sorting remains available via `?sort=popular`.
+
+</Update>
+
 <Update label="2026-12-30" description="Updated per-second pricing for Wan 3.0 Unmoderated models" tags={["pricing", "llm"]}>
 
 ## Video
