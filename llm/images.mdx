@@ -499,57 +499,6 @@ Notes worth knowing before you build on it:
   Midjourney's own — a `400` comes back immediately rather than being
   retried elsewhere, so rephrase rather than retrying verbatim.
 
-## Generating an image inside a chat session
-
-When you want the image to appear as a turn in an existing chat (so the
-prompt and result both land in the chat history), POST to
-`/v1/llm/chats/{chat_id}/messages` with an image model. The response
-returns immediately with `type: "image_pending"` plus a `job_id` and the
-`dialogue_id` of a placeholder row that already lives in the chat
-history. Poll `GET /v1/llm/chats/{chat_id}/image-jobs/{job_id}` until
-the status is `completed` (placeholder is rewritten with the image and
-the balance is debited) or `failed` (placeholder is marked, nothing
-charged). The polling endpoint 404s once the job is terminal — the
-final dialogue is the source of truth from then on.
-
-```python Python
-import time, requests
-
-BASE = "https://api.gpuniq.com/v1/llm"
-HEADERS = {"X-API-Key": "gpuniq_your_key"}
-chat_id = 42  # existing chat created via POST /v1/llm/chats
-
-# 1. Kickoff (POST /chats/{id}/messages with an image model)
-start = requests.post(
-    f"{BASE}/chats/{chat_id}/messages",
-    headers=HEADERS,
-    json={"model": "nano-banana-pro", "message": "a cozy cabin at sunrise"},
-).json()
-job_id = start["data"]["job_id"]
-dialogue_id = start["data"]["dialogue_id"]
-
-# 2. Poll — same 5-minute budget as the standalone /images/jobs flow
-deadline = time.time() + 300
-while time.time() < deadline:
-    time.sleep(2.5)
-    r = requests.get(
-        f"{BASE}/chats/{chat_id}/image-jobs/{job_id}", headers=HEADERS,
-    ).json()
-    d = r["data"]
-    if d["status"] == "completed":
-        image_b64 = d["image"]["b64_json"]
-        print(f"Cost: ${d['cost_usd']}, balance: ${d['balance_usd']}")
-        break
-    if d["status"] == "failed":
-        print("failed:", d.get("error"))
-        break
-```
-
-Use this surface when the image should be part of a multi-turn
-conversation. Use the standalone `/images/jobs` surface when you don't
-need persistence — it has the same job semantics without creating a
-chat row.
-
 ## Which endpoint serves which slug
 
 **Every image slug in the catalog works on the job API.** There is no

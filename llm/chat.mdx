@@ -149,11 +149,12 @@ curl -X POST https://api.gpuniq.com/v1/llm/chats/42/share \
 | `GET /v1/llm/chats/{chat_id}/context` | The messages the next turn will be sent with. Pass `?model=` to see the history as trimmed for that model's context window. |
 | `POST /v1/llm/chats/{chat_id}/turns` | Record a turn you already generated and paid for on a streaming surface, so it lands in the session history. Never charges. |
 
-### Generating images inside a session
+### Image generation models
 
-Posting to `/v1/llm/chats/{chat_id}/messages` with an image model puts the
-prompt and the resulting image into the chat history as a turn. See
-[Generating an image inside a chat session](/llm/images#generating-an-image-inside-a-chat-session).
+`POST /v1/llm/chats/{chat_id}/messages` accepts text and multimodal chat models only.
+Sending an image-generation model slug to this endpoint returns HTTP `400`
+(`invalid_request`) with zero charge. Use `POST /v1/llm/images/jobs` (or
+`POST /v1/llm/images/generations`) instead — see [Images](/llm/images).
 
 ## The generations library
 

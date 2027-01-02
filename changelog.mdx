@@ -7,6 +7,17 @@ description: Track the latest updates and improvements to GPUniq.
   Questions about a release? Contact [GPUniq support on Telegram](https://t.me/GPUniq_bot).
 </Callout>
 
+<Update label="2027-01-02" description="Retired chat-session image jobs endpoint" tags={["breaking", "llm"]}>
+
+## Images & Chat
+
+Removed the legacy chat-session image generation flow:
+
+- Removed `GET /v1/llm/chats/{chat_id}/image-jobs/{job_id}`.
+- Sending an image-generation model slug to `POST /v1/llm/chats/{chat_id}/messages` now fails immediately with HTTP `400` (`invalid_request`) and zero charge, directing callers to `POST /v1/llm/images/jobs` or `POST /v1/llm/images/generations`.
+
+</Update>
+
 <Update label="2026-12-30" description="Updated per-second pricing for Wan 3.0 Unmoderated models" tags={["pricing", "llm"]}>
 
 ## Video
