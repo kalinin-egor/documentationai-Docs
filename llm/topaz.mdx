@@ -1,9 +1,22 @@
 ---
-title: Topaz video upscaling
-description: Restore and upscale video, interpolate frames, convert SDR to HDR, and export ProRes or image sequences through the GPUniq API.
+title: Topaz video & image upscaling
+description: Restore and upscale existing video or images, interpolate frames, sharpen, denoise, colorize, and convert SDR to HDR through the GPUniq API.
 ---
 
-## Submit and poll
+Topaz enhances **existing** videos and images rather than generating new media from text. In the GPUniq catalog it appears as two consolidated rows:
+
+- **`topaz-video`** — default `topaz-video-proteus`, **36 modes** (upscale to 4K/8K, denoise, stabilize, deblur, slow-motion FPS interpolation, restoration, SDR → HDR).
+- **`topaz-image`** — default `topaz-enhance-standard`, **23 modes** (upscale, sharpen, denoise, dust & scratch removal, lighting/white-balance adjustment, colorization).
+
+Billing is **credit-metered** based on actual usage after completion. Read `GET /v1/llm/topaz/models` for the live model list and rate (`usd_per_credit`, currently **`$0.14` per Topaz credit**; also published as `credit_usd` on the catalog view).
+
+## Submit and poll (image)
+
+1. Read `GET /v1/llm/topaz/models` (`image_models` and `usd_per_credit`).
+2. Submit `POST /v1/llm/topaz/image/jobs` with a `model` slug (for example `topaz-enhance-standard`) and a source image (`data` URL, HTTPS URL, or base64).
+3. Poll `GET /v1/llm/topaz/image/jobs/{job_id}` until `data.status` is `completed` or `failed`. Completion returns `data.image`, `data.credits`, and `data.cost_usd`.
+
+## Submit and poll (video)
 
 1. Read `GET /v1/llm/topaz/models` for current models, the credit price,
    and `video_settings`. Use the latter to populate the format, encoder
